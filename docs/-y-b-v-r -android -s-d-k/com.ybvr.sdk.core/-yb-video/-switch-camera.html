@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html class="no-js">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>SwitchCamera</title>
+    <link href="../../../images/logo-icon.svg" rel="icon" type="image/svg">
+    <script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js","js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+    if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+            document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+    } else {
+        const savedDarkMode = JSON.parse(storage)
+        if(savedDarkMode === true) {
+            document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+    }
+    </script>
+<script type="text/javascript" src="https://unpkg.com/kotlin-playground@1/dist/playground.min.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async="async"></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../styles/font-jb-sans-auto.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/clipboard.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer="defer"></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/symbol-parameters-wrapper_deferred.js" defer="defer"></script>
+</head>
+<body>
+    <div class="root">
+<nav class="navigation" id="navigation-wrapper">
+    <div class="navigation--inner">
+        <div class="navigation-title">
+            <button class="menu-toggle" id="menu-toggle" type="button">toggle menu</button>
+            <div class="library-name">
+                    <a class="library-name--link" href="../../../index.html">
+                            YBVR Android SDK
+                    </a>
+            </div>
+            <div class="library-version">
+28.0.251100            </div>
+        </div>
+        <div class="filter-section" id="filter-section">
+                <button class="platform-tag platform-selector jvm-like" data-active="" data-filter=":sdk:dokkaHtml/release">androidJvm</button>
+        </div>
+    </div>
+    <div class="navigation-controls">
+        <button class="navigation-controls--btn navigation-controls--theme" id="theme-toggle-button" type="button">switch theme</button>
+        <div class="navigation-controls--btn navigation-controls--search" id="searchBar" role="button">search in API</div>
+    </div>
+</nav>
+        <div id="container">
+            <div class="sidebar" id="leftColumn">
+                <div class="sidebar--inner" id="sideMenu"></div>
+            </div>
+            <div id="main">
+<div class="main-content" data-page-type="member" id="content" pageIds="YBVR Android SDK::com.ybvr.sdk.core/YbVideo/SwitchCamera/#com.ybvr.sdk.common.PlayerHandle#kotlin.Int/PointingToDeclaration//165651098">
+  <div class="breadcrumbs"><a href="../../../index.html">YBVR Android SDK</a><span class="delimiter">/</span><a href="../index.html">com.ybvr.sdk.core</a><span class="delimiter">/</span><a href="index.html">YbVideo</a><span class="delimiter">/</span><span class="current">SwitchCamera</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Switch</span><wbr></wbr><span><span>Camera</span></span></h1>
+  </div>
+  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":sdk:dokkaHtml/release"><div class="symbol monospace"><span class="token keyword">suspend </span><span class="token keyword">fun </span><a href="-switch-camera.html"><span class="token function">SwitchCamera</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">handle<span class="token operator">: </span><a href="../../com.ybvr.sdk.common/-player-handle/index.html">PlayerHandle</a><span class="token punctuation">, </span></span><span class="parameter ">cameraId<span class="token operator">: </span><a href="https://kotlinlang.org/api/latest/jvm/stdlib/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../com.ybvr.sdk.common/-yb-result/index.html">YbResult</a></div><p class="paragraph">Switches the active camera angle.</p><p class="paragraph">The behaviour depends on the <a href="../../com.ybvr.sdk.common/-streaming-type/index.html">StreamingType</a>:</p><ul><li><p class="paragraph"><strong>OTT</strong> — updates the viewport selection parameters in the running DASH session; the player continues without interruption.</p></li><li><p class="paragraph"><strong>LL</strong> — reloads the player with the new camera's individual stream URL.</p></li></ul><p class="paragraph">If the new camera declares a geometry that a different <a href="../../com.ybvr.sdk.common/-renderer-pipeline/index.html">RendererPipeline</a> entry claims, that renderer is activated as part of the switch — so a control-room camera and a plain 360° camera in the same stream each get the renderer they need.</p><span class="kdoc-tag"><h4 class="">Return</h4><p class="paragraph"><a href="../../com.ybvr.sdk.common/-yb-result/-s-u-c-c-e-s-s/index.html">YbResult.SUCCESS</a>, <a href="../../com.ybvr.sdk.common/-yb-result/-e-r-r-o-r_-c-a-m-e-r-a_-n-o-t_-f-o-u-n-d/index.html">YbResult.ERROR_CAMERA_NOT_FOUND</a> if the ID is not in the signaling data, <a href="../../com.ybvr.sdk.common/-yb-result/-e-r-r-o-r_-c-a-m-e-r-a_-n-o-t_-i-n_-s-e-t-u-p/index.html">YbResult.ERROR_CAMERA_NOT_IN_SETUP</a> if the ID is known but absent from the player's current signaling setup (permanent failure — do not retry without a new stream), or <a href="../../com.ybvr.sdk.common/-yb-result/-e-r-r-o-r_-c-o-n-t-e-n-t_-n-o-t_-l-o-a-d-e-d/index.html">YbResult.ERROR_CONTENT_NOT_LOADED</a> if the player is not open. Returns <a href="../../com.ybvr.sdk.common/-yb-result/-s-u-c-c-e-s-s/index.html">YbResult.SUCCESS</a> when the switch is deferred because the signaling setup has not yet arrived; <a href="../-yb-video-camera-listener/on-camera-change-confirmed.html">YbVideoCameraListener.onCameraChangeConfirmed</a> fires once it completes.</p></span><h4 class="">Parameters</h4><div class="table"><div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>handle</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Target player.</p></div></div></div></div><div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span>camera</span><wbr></wbr><span><span>Id</span></span></u></div></span></div><div><div class="title"><p class="paragraph">The <a href="../../com.ybvr.sdk.common/-camera/id.html">Camera.id</a> to switch to.</p></div></div></div></div></div><h4 class="">Samples</h4><div class="sample-container"><pre><code class="runnablesample monospace block lang-kotlin" theme="idea">import android.util.Log
+import android.widget.Button
+import android.widget.LinearLayout
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import com.ybvr.sdk.common.PlayerHandle
+import com.ybvr.sdk.core.YbVideo
+import com.ybvr.sdk.core.YbVideoAsync
+import kotlinx.coroutines.launch
+
+fun main() { 
+   //sampleStart 
+   owner.lifecycleScope.launch {
+    val result = YbVideo.SwitchCamera(handle, cameraId)
+    Log.d(&quot;YBVR&quot;, &quot;Switch to camera $cameraId: $result&quot;)
+} 
+   //sampleEnd
+}</code></pre></div></div></div>
+</div>
+      <div class="footer">
+        <span class="go-to-top-icon"><a href="#content" id="go-to-top-link"></a></span><span>© 2026 Copyright</span><span
+                class="pull-right"><span>Generated by </span><a
+                href="https://github.com/Kotlin/dokka"><span>dokka</span><span class="padded-icon"></span></a></span>
+      </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

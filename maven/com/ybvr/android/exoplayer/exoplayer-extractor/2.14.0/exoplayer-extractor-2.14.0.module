@@ -1,0 +1,81 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.ybvr.android.exoplayer",
+    "module": "exoplayer-extractor",
+    "version": "2.14.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.13"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "exoplayer-extractor-2.14.0.aar",
+          "url": "exoplayer-extractor-2.14.0.aar",
+          "size": 410621,
+          "sha512": "7b10ec3529e76a8d10d5329366192c6629f55b0fe78c39fc480541e9b2f8e53ad18da9b2ddd3df22d123557b9dcb93da8cc2887673e49eaed40d5b016c5e093d",
+          "sha256": "fbf69822f2becd3f9fb64e985b33625cf09d5e18738e5a4bff2834ea6853a8df",
+          "sha1": "01b69525e454fd8031027660db34f891fda9a701",
+          "md5": "18ef23345f406323d35f8f2a22b3e7f5"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.annotation",
+          "module": "annotation",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-common",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "ybvr-libraries",
+          "version": {
+            "requires": "2.14.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "exoplayer-extractor-2.14.0.aar",
+          "url": "exoplayer-extractor-2.14.0.aar",
+          "size": 410621,
+          "sha512": "7b10ec3529e76a8d10d5329366192c6629f55b0fe78c39fc480541e9b2f8e53ad18da9b2ddd3df22d123557b9dcb93da8cc2887673e49eaed40d5b016c5e093d",
+          "sha256": "fbf69822f2becd3f9fb64e985b33625cf09d5e18738e5a4bff2834ea6853a8df",
+          "sha1": "01b69525e454fd8031027660db34f891fda9a701",
+          "md5": "18ef23345f406323d35f8f2a22b3e7f5"
+        }
+      ]
+    }
+  ]
+}

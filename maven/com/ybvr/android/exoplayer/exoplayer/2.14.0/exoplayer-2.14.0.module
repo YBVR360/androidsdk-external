@@ -1,0 +1,160 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.ybvr.android.exoplayer",
+    "module": "exoplayer",
+    "version": "2.14.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.13"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-core",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-dash",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-hls",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-rtsp",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-smoothstreaming",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-transformer",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-ui",
+          "version": {
+            "requires": "2.14.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "exoplayer-2.14.0.aar",
+          "url": "exoplayer-2.14.0.aar",
+          "size": 15860,
+          "sha512": "3169fb934f8111622eddd780d9706180ee21cc84c9ae1360d8880ca61519c5bbd226d4582ec54aaccc0016d8e15f3ec89d39697c53b9ab76a1fd52a5c9c1865f",
+          "sha256": "fe3bb51cc900f28b32d7096547bc49a9408c6cf4e85fe363c2019cd2407f7bdc",
+          "sha1": "cd795d7ff32176698786b23aaa336e2f3f3b7550",
+          "md5": "9c227d55d7ac9f68e2907052175f7019"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-core",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-dash",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-hls",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-rtsp",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-smoothstreaming",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-transformer",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-ui",
+          "version": {
+            "requires": "2.14.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "exoplayer-2.14.0.aar",
+          "url": "exoplayer-2.14.0.aar",
+          "size": 15860,
+          "sha512": "3169fb934f8111622eddd780d9706180ee21cc84c9ae1360d8880ca61519c5bbd226d4582ec54aaccc0016d8e15f3ec89d39697c53b9ab76a1fd52a5c9c1865f",
+          "sha256": "fe3bb51cc900f28b32d7096547bc49a9408c6cf4e85fe363c2019cd2407f7bdc",
+          "sha1": "cd795d7ff32176698786b23aaa336e2f3f3b7550",
+          "md5": "9c227d55d7ac9f68e2907052175f7019"
+        }
+      ]
+    }
+  ]
+}

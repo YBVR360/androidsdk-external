@@ -1,0 +1,265 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.ybvr",
+    "module": "sdk",
+    "version": "28.0.251100",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.13"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-core",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-common",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-dash",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-hls",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-smoothstreaming",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-extractor",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-ui",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "extension-cronet",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "extension-rtmp",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "ybvr-libraries",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "sdk-28.0.251100.aar",
+          "url": "sdk-28.0.251100.aar",
+          "size": 325003,
+          "sha512": "5df05341d3cbcf39470cb9c663440cbb7b2241868f770a8fabafb37b16f55b5447af49daad7f331fa7dca53b56d7bc2bcd12053b3398edba19e9aa46894c23ab",
+          "sha256": "836e81101c0b02b9b19e43e8cb2b6299168a26b8d92a318aaf7285e3f808d991",
+          "sha1": "0ab670bd15ee5c2734342335898ba969cf1e9ac5",
+          "md5": "3933a9630d13fde839f05c15eb712b7d"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.core",
+          "module": "core-ktx",
+          "version": {
+            "requires": "1.18.0"
+          }
+        },
+        {
+          "group": "androidx.appcompat",
+          "module": "appcompat",
+          "version": {
+            "requires": "1.7.1"
+          }
+        },
+        {
+          "group": "com.google.android.material",
+          "module": "material",
+          "version": {
+            "requires": "1.13.0"
+          }
+        },
+        {
+          "group": "androidx.lifecycle",
+          "module": "lifecycle-runtime-ktx",
+          "version": {
+            "requires": "2.8.7"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-android",
+          "version": {
+            "requires": "1.9.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-core",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-common",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-dash",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-hls",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-smoothstreaming",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-extractor",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-ui",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "extension-cronet",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "extension-rtmp",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "ybvr-libraries",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "sdk-28.0.251100.aar",
+          "url": "sdk-28.0.251100.aar",
+          "size": 325003,
+          "sha512": "5df05341d3cbcf39470cb9c663440cbb7b2241868f770a8fabafb37b16f55b5447af49daad7f331fa7dca53b56d7bc2bcd12053b3398edba19e9aa46894c23ab",
+          "sha256": "836e81101c0b02b9b19e43e8cb2b6299168a26b8d92a318aaf7285e3f808d991",
+          "sha1": "0ab670bd15ee5c2734342335898ba969cf1e9ac5",
+          "md5": "3933a9630d13fde839f05c15eb712b7d"
+        }
+      ]
+    }
+  ]
+}

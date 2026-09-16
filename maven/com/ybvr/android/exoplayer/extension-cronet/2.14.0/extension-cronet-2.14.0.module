@@ -1,0 +1,90 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.ybvr.android.exoplayer",
+    "module": "extension-cronet",
+    "version": "2.14.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.13"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.android.gms",
+          "module": "play-services-cronet",
+          "version": {
+            "requires": "17.0.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "extension-cronet-2.14.0.aar",
+          "url": "extension-cronet-2.14.0.aar",
+          "size": 26101,
+          "sha512": "f4baa3278c1da4df0eeffbacf44a6093e51971df1bf1845f6be15c84e92526194685cd622c38eece9430559941a9fdcf290562de5269e8ba464920b11cdd0ebc",
+          "sha256": "284b75291d6b39e77b7b95e19b35f847193e3916e7459e763642da863b1592b4",
+          "sha1": "d9481abe925a8c32b12371854e2bccee05d4ddaf",
+          "md5": "3d906bd0463b689f4635c786eef12c98"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-common",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "androidx.annotation",
+          "module": "annotation",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "com.google.android.gms",
+          "module": "play-services-cronet",
+          "version": {
+            "requires": "17.0.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "extension-cronet-2.14.0.aar",
+          "url": "extension-cronet-2.14.0.aar",
+          "size": 26101,
+          "sha512": "f4baa3278c1da4df0eeffbacf44a6093e51971df1bf1845f6be15c84e92526194685cd622c38eece9430559941a9fdcf290562de5269e8ba464920b11cdd0ebc",
+          "sha256": "284b75291d6b39e77b7b95e19b35f847193e3916e7459e763642da863b1592b4",
+          "sha1": "d9481abe925a8c32b12371854e2bccee05d4ddaf",
+          "md5": "3d906bd0463b689f4635c786eef12c98"
+        }
+      ]
+    }
+  ]
+}

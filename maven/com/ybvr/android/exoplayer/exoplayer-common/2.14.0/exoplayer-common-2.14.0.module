@@ -1,0 +1,127 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.ybvr.android.exoplayer",
+    "module": "exoplayer-common",
+    "version": "2.14.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.13"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.guava",
+          "module": "guava",
+          "version": {
+            "requires": "27.1-android"
+          },
+          "excludes": [
+            {
+              "group": "com.google.j2objc",
+              "module": "j2objc-annotations"
+            },
+            {
+              "group": "org.checkerframework",
+              "module": "checker-compat-qual"
+            },
+            {
+              "group": "com.google.code.findbugs",
+              "module": "jsr305"
+            },
+            {
+              "group": "org.codehaus.mojo",
+              "module": "animal-sniffer-annotations"
+            },
+            {
+              "group": "com.google.errorprone",
+              "module": "error_prone_annotations"
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "exoplayer-common-2.14.0.aar",
+          "url": "exoplayer-common-2.14.0.aar",
+          "size": 368364,
+          "sha512": "a780faf324586a9dc70f1de0a248bca0797d6a89f54a56f91b2b240bda63a799255851fdf21a6719860ad57290839abf079bb32bbce462c9c0ff5bd891b92e5d",
+          "sha256": "b89055b64335f5663e50ad32649023b0f4e58a13551f689b8ecbf7456a57a593",
+          "sha1": "9d0a7e912c04174f37f6bb89eaeab227e0011b65",
+          "md5": "fd79e9325dadf4f979f2930529e87351"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.annotation",
+          "module": "annotation",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "com.google.guava",
+          "module": "guava",
+          "version": {
+            "requires": "27.1-android"
+          },
+          "excludes": [
+            {
+              "group": "com.google.j2objc",
+              "module": "j2objc-annotations"
+            },
+            {
+              "group": "org.checkerframework",
+              "module": "checker-compat-qual"
+            },
+            {
+              "group": "com.google.code.findbugs",
+              "module": "jsr305"
+            },
+            {
+              "group": "org.codehaus.mojo",
+              "module": "animal-sniffer-annotations"
+            },
+            {
+              "group": "com.google.errorprone",
+              "module": "error_prone_annotations"
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "exoplayer-common-2.14.0.aar",
+          "url": "exoplayer-common-2.14.0.aar",
+          "size": 368364,
+          "sha512": "a780faf324586a9dc70f1de0a248bca0797d6a89f54a56f91b2b240bda63a799255851fdf21a6719860ad57290839abf079bb32bbce462c9c0ff5bd891b92e5d",
+          "sha256": "b89055b64335f5663e50ad32649023b0f4e58a13551f689b8ecbf7456a57a593",
+          "sha1": "9d0a7e912c04174f37f6bb89eaeab227e0011b65",
+          "md5": "fd79e9325dadf4f979f2930529e87351"
+        }
+      ]
+    }
+  ]
+}

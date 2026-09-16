@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html class="no-js">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>YBVR Android SDK</title>
+    <link href="images/logo-icon.svg" rel="icon" type="image/svg">
+    <script>var pathToRoot = "";</script>
+    <script>document.documentElement.classList.replace("no-js","js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+    if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+            document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+    } else {
+        const savedDarkMode = JSON.parse(storage)
+        if(savedDarkMode === true) {
+            document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+    }
+    </script>
+<script type="text/javascript" src="https://unpkg.com/kotlin-playground@1/dist/playground.min.js" async="async"></script>
+<script type="text/javascript" src="scripts/sourceset_dependencies.js" async="async"></script>
+<link href="styles/style.css" rel="Stylesheet">
+<link href="styles/main.css" rel="Stylesheet">
+<link href="styles/prism.css" rel="Stylesheet">
+<link href="styles/logo-styles.css" rel="Stylesheet">
+<link href="styles/font-jb-sans-auto.css" rel="Stylesheet">
+<script type="text/javascript" src="scripts/clipboard.js" async="async"></script>
+<script type="text/javascript" src="scripts/navigation-loader.js" async="async"></script>
+<script type="text/javascript" src="scripts/platform-content-handler.js" async="async"></script>
+<script type="text/javascript" src="scripts/main.js" defer="defer"></script>
+<script type="text/javascript" src="scripts/prism.js" async="async"></script>
+<script type="text/javascript" src="scripts/symbol-parameters-wrapper_deferred.js" defer="defer"></script>
+</head>
+<body>
+    <div class="root">
+<nav class="navigation" id="navigation-wrapper">
+    <div class="navigation--inner">
+        <div class="navigation-title">
+            <button class="menu-toggle" id="menu-toggle" type="button">toggle menu</button>
+            <div class="library-name">
+                    <a class="library-name--link" href="index.html">
+                            YBVR Android SDK
+                    </a>
+            </div>
+            <div class="library-version">
+28.0.251100            </div>
+        </div>
+        <div class="filter-section" id="filter-section">
+                <button class="platform-tag platform-selector jvm-like" data-active="" data-filter=":sdk:dokkaHtml/release">androidJvm</button>
+        </div>
+    </div>
+    <div class="navigation-controls">
+        <button class="navigation-controls--btn navigation-controls--theme" id="theme-toggle-button" type="button">switch theme</button>
+        <div class="navigation-controls--btn navigation-controls--search" id="searchBar" role="button">search in API</div>
+    </div>
+</nav>
+        <div id="container">
+            <div class="sidebar" id="leftColumn">
+                <div class="sidebar--inner" id="sideMenu"></div>
+            </div>
+            <div id="main">
+<div class="main-content" id="content" pageIds="YBVR Android SDK::////PointingToDeclaration//165651098">
+  <div class="breadcrumbs"></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>YBVR</span></span> <span><span>Android</span></span> <span><span>SDK</span></span></h1>
+    <div class="platform-hinted UnderCoverText" data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":sdk:dokkaHtml/release"><p class="paragraph">The YBVR Android SDK provides 360° and multi-camera video playback for Android. It wraps a customized ExoPlayer build and exposes a lifecycle-safe, coroutine-friendly API with full Java interop.</p><h2 class="">Requirements</h2><ul><li><p class="paragraph">Android API 24+</p></li><li><p class="paragraph">Kotlin 1.9+ or Java 11+</p></li><li><p class="paragraph">The SDK is distributed as an AAR. Add it to your module's <code class="lang-kotlin">libs/</code> folder and   declare it in <code class="lang-kotlin">build.gradle</code>:</p></li></ul><div class="sample-container"><pre><code class="block lang-kotlin" theme="idea">dependencies {<br>    implementation(files(&quot;libs/sdk-release.aar&quot;))<br>}</code></pre><span class="top-right-position"><span class="copy-icon"></span><div class="copy-popup-wrapper popup-to-left"><span class="copy-popup-icon"></span><span>Content copied to clipboard</span></div></span></div><h2 class="">Step 1 — Initialize the SDK</h2><p class="paragraph">Call <code class="lang-kotlin">YbConfig.initialize</code> once, before creating any players. The best place is <code class="lang-kotlin">Application.onCreate</code>.</p><div class="sample-container"><pre><code class="block lang-kotlin" theme="idea">class MyApp : Application() {<br>    override fun onCreate() {<br>        super.onCreate()<br>        YbConfig.initialize(<br>            context = this,<br>            config  = SDKConfig(<br>                AppConfig(<br>                    appName          = &quot;MyApp&quot;,<br>                    configEntryPoint = &quot;https://config.example.com/config.json&quot;,<br>                )<br>            )<br>        )<br>    }<br>}</code></pre><span class="top-right-position"><span class="copy-icon"></span><div class="copy-popup-wrapper popup-to-left"><span class="copy-popup-icon"></span><span>Content copied to clipboard</span></div></span></div><p class="paragraph">Initialization is asynchronous. Observe <code class="lang-kotlin">YbConfig.state</code> to know when the SDK is ready, or use <code class="lang-kotlin">YbConfig.initializeAndWait</code> from a coroutine:</p><div class="sample-container"><pre><code class="block lang-kotlin" theme="idea">// Option A — observe (Kotlin)<br>YbConfig.state<br>    .onEach { if (it == SDKState.Ready) launchPlayer() }<br>    .launchIn(lifecycleScope)<br><br>// Option B — suspend and wait<br>lifecycleScope.launch {<br>    val result = YbConfig.initializeAndWait(context, config)<br>    if (result == YbResult.SUCCESS) launchPlayer()<br>}</code></pre><span class="top-right-position"><span class="copy-icon"></span><div class="copy-popup-wrapper popup-to-left"><span class="copy-popup-icon"></span><span>Content copied to clipboard</span></div></span></div><h2 class="">Step 2 — Add a video surface to your layout</h2><p class="paragraph">Add <code class="lang-kotlin">YbVideoView</code> to your Activity or Fragment layout:</p><div class="sample-container"><pre><code class="block lang-xml" theme="idea">&lt;com.ybvr.sdk.core.YbVideoView<br>    android:id=&quot;@+id/videoView&quot;<br>    android:layout_width=&quot;match_parent&quot;<br>    android:layout_height=&quot;match_parent&quot; /&gt;</code></pre><span class="top-right-position"><span class="copy-icon"></span><div class="copy-popup-wrapper popup-to-left"><span class="copy-popup-icon"></span><span>Content copied to clipboard</span></div></span></div><h2 class="">Step 3 — Create and play a video</h2><p class="paragraph">Use <code class="lang-kotlin">YbVideoAsync.createAndOpen</code> for a single callback-based call that handles both player creation and content opening. Attach the view inside <code class="lang-kotlin">onSuccess</code>.</p><p class="paragraph"><strong>Kotlin:</strong></p><div class="sample-container"><pre><code class="block lang-kotlin" theme="idea">private var playerHandle: PlayerHandle? = null<br><br>private fun startPlayer(url: String) {<br>    val config = PlaybackConfig(<br>        ContentConfig(videoUrl = url),<br>        SignalingConfig.Auto,<br>        SurfaceMode.Direct,<br>    )<br><br>    YbVideoAsync.createAndOpen(<br>        owner     = this,<br>        config    = config,<br>        onSuccess = { handle -&gt;<br>            playerHandle = handle<br>            videoView.attach(handle)<br>            YbVideo.Play(handle)<br>        },<br>        onError = { result -&gt;<br>            Log.e(TAG, &quot;Playback failed: $result&quot;)<br>        }<br>    )<br>}<br><br>override fun onStop() {<br>    super.onStop()<br>    videoView.detach()<br>    playerHandle?.let { YbVideo.destroyPlayer(it) }<br>    playerHandle = null<br>}</code></pre><span class="top-right-position"><span class="copy-icon"></span><div class="copy-popup-wrapper popup-to-left"><span class="copy-popup-icon"></span><span>Content copied to clipboard</span></div></span></div><p class="paragraph"><strong>Java:</strong></p><div class="sample-container"><pre><code class="block lang-java" theme="idea">private PlayerHandle playerHandle;<br><br>private void startPlayer(String url) {<br>    PlaybackConfig config = new PlaybackConfig(<br>        new ContentConfig(url, Collections.emptyList(), false, false, null),<br>        SignalingConfig.Auto.INSTANCE,<br>        SurfaceMode.Direct.INSTANCE<br>    );<br><br>    YbVideoAsync.createAndOpen(this, config,<br>        handle -&gt; {<br>            playerHandle = handle;<br>            videoView.attach(handle);<br>            YbVideo.Play(handle);<br>        },<br>        result -&gt; Log.e(TAG, &quot;Playback failed: &quot; + result)<br>    );<br>}</code></pre><span class="top-right-position"><span class="copy-icon"></span><div class="copy-popup-wrapper popup-to-left"><span class="copy-popup-icon"></span><span>Content copied to clipboard</span></div></span></div><h2 class="">Step 4 — Control playback</h2><div class="sample-container"><pre><code class="block lang-kotlin" theme="idea">// Play / pause<br>YbVideo.Play(handle)<br>YbVideo.Pause(handle)<br>YbVideo.TogglePlayPause(handle)<br><br>// Seek to 30 seconds<br>YbVideo.Seek(handle, 30_000L)<br><br>// Replace stream without destroying the player<br>YbVideo.ChangeContent(handle, newUrl)<br><br>// Query position<br>val position = YbVideo.GetCurrentPosition(handle) // ms<br>val duration = YbVideo.GetDuration(handle)         // ms, -1 for live<br><br>// Observe state<br>YbVideo.GetPlayerState(handle)<br>    ?.onEach { state -&gt; updateUI(state) }<br>    ?.launchIn(lifecycleScope)</code></pre><span class="top-right-position"><span class="copy-icon"></span><div class="copy-popup-wrapper popup-to-left"><span class="copy-popup-icon"></span><span>Content copied to clipboard</span></div></span></div><p class="paragraph">Kotlin callers can use the extension functions on <code class="lang-kotlin">PlayerHandle</code> directly:</p><div class="sample-container"><pre><code class="block lang-kotlin" theme="idea">handle.play()<br>handle.pause()<br>handle.seek(30_000L)<br>handle.getPlayerState()?.collect { state -&gt; updateUI(state) }</code></pre><span class="top-right-position"><span class="copy-icon"></span><div class="copy-popup-wrapper popup-to-left"><span class="copy-popup-icon"></span><span>Content copied to clipboard</span></div></span></div><h2 class="">Step 5 — Camera selection</h2><p class="paragraph">Multi-camera streams expose camera angles, control rooms, and points of view through the signaling data. Retrieve them after the player is open:</p><div class="sample-container"><pre><code class="block lang-kotlin" theme="idea">val cameras = YbVideo.GetCameras(handle)<br>val povs    = YbVideo.GetPointsOfView(handle)<br><br>// Build camera buttons<br>cameras.forEach { cam -&gt;<br>    val btn = Button(context)<br>    btn.text = cam.name<br>    btn.setOnClickListener {<br>        YbVideoAsync.switchCamera(this, handle, cam.id)<br>    }<br>    cameraContainer.addView(btn)<br>}<br><br>// Or switch from a coroutine<br>lifecycleScope.launch {<br>    val result = YbVideo.SwitchCamera(handle, cameraId)<br>    if (result != YbResult.SUCCESS) Log.e(TAG, &quot;Camera switch failed: $result&quot;)<br>}</code></pre><span class="top-right-position"><span class="copy-icon"></span><div class="copy-popup-wrapper popup-to-left"><span class="copy-popup-icon"></span><span>Content copied to clipboard</span></div></span></div><h2 class="">Step 6 — DRM (Widevine)</h2><p class="paragraph">Add a <code class="lang-kotlin">DrmConfig</code> to the <code class="lang-kotlin">PlaybackConfig</code>. The SDK handles the OAuth2 token request and Widevine license fetch automatically during player creation:</p><div class="sample-container"><pre><code class="block lang-kotlin" theme="idea">val config = PlaybackConfig(<br>    ContentConfig(videoUrl = &quot;https://cdn.example.com/protected/video.mpd&quot;),<br>    SignalingConfig.Auto,<br>    SurfaceMode.Direct,<br>    DrmConfig(<br>        oauthUrl          = &quot;https://auth.example.com/oauth/token&quot;,<br>        oauthClientId     = &quot;my-client-id&quot;,<br>        oauthClientSecret = &quot;my-client-secret&quot;,<br>        widevineUrl       = &quot;https://widevine.example.com/license&quot;,<br>    )<br>)</code></pre><span class="top-right-position"><span class="copy-icon"></span><div class="copy-popup-wrapper popup-to-left"><span class="copy-popup-icon"></span><span>Content copied to clipboard</span></div></span></div><p class="paragraph">If the OAuth2 flow fails, <code class="lang-kotlin">onError</code> is called with <code class="lang-kotlin">YbResult.DRM_AUTH_ERROR</code>. If the license fetch fails, it is called with <code class="lang-kotlin">YbResult.DRM_LICENSE_ERROR</code>.</p><h2 class="">Step 7 — Head rotation tracking (VR / XR)</h2><p class="paragraph">Feed device orientation into the player so viewport selection always matches where the user is looking. Call <code class="lang-kotlin">YbVideo.UpdateRotation</code> every frame:</p><div class="sample-container"><pre><code class="block lang-kotlin" theme="idea">// Using Android rotation vector sensor<br>val rotationMatrix    = FloatArray(9)<br>val orientationAngles = FloatArray(3)<br><br>val listener = object : SensorEventListener {<br>    override fun onSensorChanged(event: SensorEvent) {<br>        SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)<br>        SensorManager.getOrientation(rotationMatrix, orientationAngles)<br><br>        val yaw   = Math.toDegrees(orientationAngles[0].toDouble()).toFloat()<br>        val pitch = Math.toDegrees(orientationAngles[1].toDouble()).toFloat()<br>        val roll  = Math.toDegrees(orientationAngles[2].toDouble()).toFloat()<br><br>        YbVideo.UpdateRotation(playerHandle, yaw, pitch, roll)<br>    }<br>    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit<br>}<br><br>val sensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)<br>sensorManager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)</code></pre><span class="top-right-position"><span class="copy-icon"></span><div class="copy-popup-wrapper popup-to-left"><span class="copy-popup-icon"></span><span>Content copied to clipboard</span></div></span></div><h2 class="">Signaling modes</h2><p class="paragraph"><code class="lang-kotlin">SignalingConfig</code> controls how multi-camera metadata is fetched:</p><ul><li><p class="paragraph"><code class="lang-kotlin">SignalingConfig.Auto</code> — derive the JSON URL from the video URL and download   it. This is the default when no <code class="lang-kotlin">SignalingConfig</code> is provided.</p></li><li><p class="paragraph"><code class="lang-kotlin">SignalingConfig.FromJson(url, json)</code> — supply pre-fetched JSON; no network   request is made. Useful when your app fetches signaling independently.</p></li><li><p class="paragraph"><code class="lang-kotlin">SignalingConfig.None</code> — skip signaling entirely. The video URL is played   as a plain stream with no camera switching support.</p></li></ul><h2 class="">Custom renderer (360° / stereo)</h2><p class="paragraph">For 360° or stereo rendering, implement <code class="lang-kotlin">YBVRRenderer</code> and pass it via <code class="lang-kotlin">SurfaceMode.Rendered</code>:</p><div class="sample-container"><pre><code class="block lang-kotlin" theme="idea">val config = PlaybackConfig(<br>    ContentConfig(<br>        videoUrl   = url,<br>        geometries = listOf(Geometry.Equirectangular360Mono),<br>    ),<br>    SignalingConfig.Auto,<br>    SurfaceMode.Rendered(MySphericalRenderer()),<br>)</code></pre><span class="top-right-position"><span class="copy-icon"></span><div class="copy-popup-wrapper popup-to-left"><span class="copy-popup-icon"></span><span>Content copied to clipboard</span></div></span></div><p class="paragraph">The SDK calls your renderer's lifecycle methods as the surface is created, resized, and destroyed. See <code class="lang-kotlin">YBVRRenderer</code> for the full interface contract.</p></div></div>
+  </div>
+  <h2 class="">Packages</h2>
+  <div class="table"><a data-name="1456192221%2FPackages%2F165651098" anchor-label="com.ybvr.sdk.common" id="1456192221%2FPackages%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+    <div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release">
+      <div>
+        <div class="main-subrow ">
+          <div class=""><span class="inline-flex">
+              <div><a href="-y-b-v-r -android -s-d-k/com.ybvr.sdk.common/index.html">com.ybvr.sdk.common</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1456192221%2FPackages%2F165651098"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div class="pull-right">
+            <div class="platform-tags no-gutters">
+              <div class="platform-tag jvm-like">androidJvm</div>
+            </div>
+          </div>
+        </div>
+        <div><span class="brief-comment"><a data-name="1456192221%2FPackages%2F165651098" anchor-label="com.ybvr.sdk.common" id="1456192221%2FPackages%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+            <p class="paragraph">Public types and configuration builders: PlaybackConfig, ContentConfig, SignalingConfig, DrmConfig, SurfaceMode, RendererConfig; result codes (YbResult); and domain model types (Camera, ControlRoom, PointOfView, PlayerState, Geometry, AudioChannel, Subtitle). PlayerHandle and its Kotlin extension functions live here too.</p>
+          </span></div>
+      </div>
+    </div>
+<a data-name="-786269295%2FPackages%2F165651098" anchor-label="com.ybvr.sdk.core" id="-786269295%2FPackages%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+    <div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release">
+      <div>
+        <div class="main-subrow ">
+          <div class=""><span class="inline-flex">
+              <div><a href="-y-b-v-r -android -s-d-k/com.ybvr.sdk.core/index.html">com.ybvr.sdk.core</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-786269295%2FPackages%2F165651098"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div class="pull-right">
+            <div class="platform-tags no-gutters">
+              <div class="platform-tag jvm-like">androidJvm</div>
+            </div>
+          </div>
+        </div>
+        <div><span class="brief-comment"><a data-name="-786269295%2FPackages%2F165651098" anchor-label="com.ybvr.sdk.core" id="-786269295%2FPackages%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+            <p class="paragraph">Primary entry points: YbConfig (SDK initialization), YbVideo (player lifecycle and playback control), YbVideoAsync (Java-friendly callback wrappers), YbVideoView (surface and subtitle management), and the YBVRRenderer interface for custom OpenGL ES pipelines.</p>
+          </span></div>
+      </div>
+    </div>
+<a data-name="686480751%2FPackages%2F165651098" anchor-label="com.ybvr.sdk.core.rendering" id="686480751%2FPackages%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+    <div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release">
+      <div>
+        <div class="main-subrow ">
+          <div class=""><span class="inline-flex">
+              <div><a href="-y-b-v-r -android -s-d-k/com.ybvr.sdk.core.rendering/index.html">com.ybvr.sdk.core.rendering</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="686480751%2FPackages%2F165651098"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div class="pull-right">
+            <div class="platform-tags no-gutters">
+              <div class="platform-tag jvm-like">androidJvm</div>
+            </div>
+          </div>
+        </div>
+        <div></div>
+      </div>
+    </div>
+<a data-name="921329967%2FPackages%2F165651098" anchor-label="com.ybvr.sdk.internal" id="921329967%2FPackages%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+    <div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release">
+      <div>
+        <div class="main-subrow ">
+          <div class=""><span class="inline-flex">
+              <div><a href="-y-b-v-r -android -s-d-k/com.ybvr.sdk.internal/index.html">com.ybvr.sdk.internal</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="921329967%2FPackages%2F165651098"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div class="pull-right">
+            <div class="platform-tags no-gutters">
+              <div class="platform-tag jvm-like">androidJvm</div>
+            </div>
+          </div>
+        </div>
+        <div><span class="brief-comment"><a data-name="921329967%2FPackages%2F165651098" anchor-label="com.ybvr.sdk.internal" id="921329967%2FPackages%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+            <p class="paragraph">Internal implementation details — not part of the public API. Subject to change without notice between releases.</p>
+          </span></div>
+      </div>
+    </div>
+<a data-name="1645068213%2FPackages%2F165651098" anchor-label="com.ybvr.sdk.renderer" id="1645068213%2FPackages%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+    <div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release">
+      <div>
+        <div class="main-subrow ">
+          <div class=""><span class="inline-flex">
+              <div><a href="-y-b-v-r -android -s-d-k/com.ybvr.sdk.renderer/index.html">com.ybvr.sdk.renderer</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1645068213%2FPackages%2F165651098"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div class="pull-right">
+            <div class="platform-tags no-gutters">
+              <div class="platform-tag jvm-like">androidJvm</div>
+            </div>
+          </div>
+        </div>
+        <div></div>
+      </div>
+    </div>
+<a data-name="-978045388%2FPackages%2F165651098" anchor-label="com.ybvr.sdk.util" id="-978045388%2FPackages%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+    <div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release">
+      <div>
+        <div class="main-subrow ">
+          <div class=""><span class="inline-flex">
+              <div><a href="-y-b-v-r -android -s-d-k/com.ybvr.sdk.util/index.html">com.ybvr.sdk.util</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-978045388%2FPackages%2F165651098"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div class="pull-right">
+            <div class="platform-tags no-gutters">
+              <div class="platform-tag jvm-like">androidJvm</div>
+            </div>
+          </div>
+        </div>
+        <div><span class="brief-comment"><a data-name="-978045388%2FPackages%2F165651098" anchor-label="com.ybvr.sdk.util" id="-978045388%2FPackages%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+            <p class="paragraph">Build metadata (YBVRBuildInfo).</p>
+          </span></div>
+      </div>
+    </div>
+  </div>
+</div>
+      <div class="footer">
+        <span class="go-to-top-icon"><a href="#content" id="go-to-top-link"></a></span><span>© 2026 Copyright</span><span
+                class="pull-right"><span>Generated by </span><a
+                href="https://github.com/Kotlin/dokka"><span>dokka</span><span class="padded-icon"></span></a></span>
+      </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
