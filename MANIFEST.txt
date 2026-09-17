@@ -1,8 +1,8 @@
 YBVR Android SDK — release manifest
 sdk:        28.0.251100
 exoplayer:  2.14.0
-built:      2026-09-15T19:28:02Z
-commit:     91d1001
+built:      2026-09-17T13:20:36Z
+commit:     ad04a44
 
 sha256:
   b89055b64335f5663e50ad32649023b0f4e58a13551f689b8ecbf7456a57a593  com/ybvr/android/exoplayer/exoplayer-common/2.14.0/exoplayer-common-2.14.0.aar
