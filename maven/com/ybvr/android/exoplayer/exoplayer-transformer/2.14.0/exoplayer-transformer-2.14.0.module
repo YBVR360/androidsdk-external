@@ -1,0 +1,74 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.ybvr.android.exoplayer",
+    "module": "exoplayer-transformer",
+    "version": "2.14.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.13"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "exoplayer-transformer-2.14.0.aar",
+          "url": "exoplayer-transformer-2.14.0.aar",
+          "size": 53856,
+          "sha512": "892d277b709994ba53dffd443da82bd131a8aedb98e7daf7fb94d86ecbd8a762a903e2727e384e9baf47e88f9659839553880158adf6a84ba16a76f4e33a9efa",
+          "sha256": "cb54d7cdc70293ee932d1902a0749c52aaae36fc05bacc5ee3abef5f165066be",
+          "sha1": "87dc085287a324d9649995b36314c5655a8c3fb3",
+          "md5": "dc82d8768f7897254521e7308bde295c"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.annotation",
+          "module": "annotation",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-core",
+          "version": {
+            "requires": "2.14.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "exoplayer-transformer-2.14.0.aar",
+          "url": "exoplayer-transformer-2.14.0.aar",
+          "size": 53856,
+          "sha512": "892d277b709994ba53dffd443da82bd131a8aedb98e7daf7fb94d86ecbd8a762a903e2727e384e9baf47e88f9659839553880158adf6a84ba16a76f4e33a9efa",
+          "sha256": "cb54d7cdc70293ee932d1902a0749c52aaae36fc05bacc5ee3abef5f165066be",
+          "sha1": "87dc085287a324d9649995b36314c5655a8c3fb3",
+          "md5": "dc82d8768f7897254521e7308bde295c"
+        }
+      ]
+    }
+  ]
+}

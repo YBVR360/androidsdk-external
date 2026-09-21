@@ -1,0 +1,88 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.ybvr.android.exoplayer",
+    "module": "extension-rtmp",
+    "version": "2.14.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.13"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "extension-rtmp-2.14.0.aar",
+          "url": "extension-rtmp-2.14.0.aar",
+          "size": 104335,
+          "sha512": "917b0dc61a141254f08f4a3a1a8129dd25bd5d25f39148aaf877e2aed42f01d149cb74af1f568accd7121f9a3558cf8fdd1e21624b04467d2ec1a6cce51ec4a5",
+          "sha256": "e20127e78a92cf1e4ce23e88149cb8ac5559eb91041fa0b23875793021b4db64",
+          "sha1": "29a1177f85e9d618e985144e2496b074c6146e4e",
+          "md5": "811f477b25f318e60538737e837741c6"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-common",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-core",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "androidx.annotation",
+          "module": "annotation",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "ybvr-libraries",
+          "version": {
+            "requires": "2.14.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "extension-rtmp-2.14.0.aar",
+          "url": "extension-rtmp-2.14.0.aar",
+          "size": 104335,
+          "sha512": "917b0dc61a141254f08f4a3a1a8129dd25bd5d25f39148aaf877e2aed42f01d149cb74af1f568accd7121f9a3558cf8fdd1e21624b04467d2ec1a6cce51ec4a5",
+          "sha256": "e20127e78a92cf1e4ce23e88149cb8ac5559eb91041fa0b23875793021b4db64",
+          "sha1": "29a1177f85e9d618e985144e2496b074c6146e4e",
+          "md5": "811f477b25f318e60538737e837741c6"
+        }
+      ]
+    }
+  ]
+}

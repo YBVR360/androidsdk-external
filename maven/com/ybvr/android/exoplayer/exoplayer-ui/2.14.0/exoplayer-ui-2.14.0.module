@@ -1,0 +1,97 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.ybvr.android.exoplayer",
+    "module": "exoplayer-ui",
+    "version": "2.14.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.13"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.media",
+          "module": "media",
+          "version": {
+            "requires": "1.2.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "exoplayer-ui-2.14.0.aar",
+          "url": "exoplayer-ui-2.14.0.aar",
+          "size": 445646,
+          "sha512": "8a755dc15f39e70b373a9208f9c8c67df16df46a9c00b37f6c3f155881d9bc8d2bd313ab4efffc6e056f14bc5126eb96166688f48b4869672334b8fe76de0f00",
+          "sha256": "9346072de7462c1fe84e2445c78c0bf58de26dafc5c68d854c6d1b278577fbd1",
+          "sha1": "4a82758d7ebd23f0d96c00a1da90c371cd03c8a3",
+          "md5": "da283cc2f8ad59d0ff27f0b6fb2530cb"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.ybvr.android.exoplayer",
+          "module": "exoplayer-core",
+          "version": {
+            "requires": "2.14.0"
+          }
+        },
+        {
+          "group": "androidx.annotation",
+          "module": "annotation",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "androidx.recyclerview",
+          "module": "recyclerview",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "androidx.media",
+          "module": "media",
+          "version": {
+            "requires": "1.2.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "exoplayer-ui-2.14.0.aar",
+          "url": "exoplayer-ui-2.14.0.aar",
+          "size": 445646,
+          "sha512": "8a755dc15f39e70b373a9208f9c8c67df16df46a9c00b37f6c3f155881d9bc8d2bd313ab4efffc6e056f14bc5126eb96166688f48b4869672334b8fe76de0f00",
+          "sha256": "9346072de7462c1fe84e2445c78c0bf58de26dafc5c68d854c6d1b278577fbd1",
+          "sha1": "4a82758d7ebd23f0d96c00a1da90c371cd03c8a3",
+          "md5": "da283cc2f8ad59d0ff27f0b6fb2530cb"
+        }
+      ]
+    }
+  ]
+}

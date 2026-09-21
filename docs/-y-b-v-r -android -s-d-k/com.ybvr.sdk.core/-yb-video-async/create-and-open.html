@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html class="no-js">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>createAndOpen</title>
+    <link href="../../../images/logo-icon.svg" rel="icon" type="image/svg">
+    <script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js","js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+    if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+            document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+    } else {
+        const savedDarkMode = JSON.parse(storage)
+        if(savedDarkMode === true) {
+            document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+    }
+    </script>
+<script type="text/javascript" src="https://unpkg.com/kotlin-playground@1/dist/playground.min.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async="async"></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../styles/font-jb-sans-auto.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/clipboard.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer="defer"></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/symbol-parameters-wrapper_deferred.js" defer="defer"></script>
+</head>
+<body>
+    <div class="root">
+<nav class="navigation" id="navigation-wrapper">
+    <div class="navigation--inner">
+        <div class="navigation-title">
+            <button class="menu-toggle" id="menu-toggle" type="button">toggle menu</button>
+            <div class="library-name">
+                    <a class="library-name--link" href="../../../index.html">
+                            YBVR Android SDK
+                    </a>
+            </div>
+            <div class="library-version">
+28.0.251100            </div>
+        </div>
+        <div class="filter-section" id="filter-section">
+                <button class="platform-tag platform-selector jvm-like" data-active="" data-filter=":sdk:dokkaHtml/release">androidJvm</button>
+        </div>
+    </div>
+    <div class="navigation-controls">
+        <button class="navigation-controls--btn navigation-controls--theme" id="theme-toggle-button" type="button">switch theme</button>
+        <div class="navigation-controls--btn navigation-controls--search" id="searchBar" role="button">search in API</div>
+    </div>
+</nav>
+        <div id="container">
+            <div class="sidebar" id="leftColumn">
+                <div class="sidebar--inner" id="sideMenu"></div>
+            </div>
+            <div id="main">
+<div class="main-content" data-page-type="member" id="content" pageIds="YBVR Android SDK::com.ybvr.sdk.core/YbVideoAsync/createAndOpen/#androidx.lifecycle.LifecycleOwner#com.ybvr.sdk.common.PlaybackConfig#java.util.function.Consumer[com.ybvr.sdk.common.PlayerHandle]#java.util.function.Consumer[com.ybvr.sdk.common.YbResult]/PointingToDeclaration//165651098">
+  <div class="breadcrumbs"><a href="../../../index.html">YBVR Android SDK</a><span class="delimiter">/</span><a href="../index.html">com.ybvr.sdk.core</a><span class="delimiter">/</span><a href="index.html">YbVideoAsync</a><span class="delimiter">/</span><span class="current">createAndOpen</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>create</span><wbr></wbr><span>And</span><wbr></wbr><span><span>Open</span></span></h1>
+  </div>
+  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":sdk:dokkaHtml/release"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/latest/jvm/stdlib/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="create-and-open.html"><span class="token function">createAndOpen</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">owner<span class="token operator">: </span><a href="https://developer.android.com/reference/kotlin/androidx/lifecycle/LifecycleOwner.html">LifecycleOwner</a><span class="token punctuation">, </span></span><span class="parameter ">config<span class="token operator">: </span><a href="../../com.ybvr.sdk.common/-playback-config/index.html">PlaybackConfig</a><span class="token punctuation">, </span></span><span class="parameter ">onSuccess<span class="token operator">: </span><a href="https://developer.android.com/reference/kotlin/java/util/function/Consumer.html">Consumer</a><span class="token operator">&lt;</span><a href="../../com.ybvr.sdk.common/-player-handle/index.html">PlayerHandle</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">onError<span class="token operator">: </span><a href="https://developer.android.com/reference/kotlin/java/util/function/Consumer.html">Consumer</a><span class="token operator">&lt;</span><a href="../../com.ybvr.sdk.common/-yb-result/index.html">YbResult</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span></div><p class="paragraph">Creates a player, opens its content, and delivers the <a href="../../com.ybvr.sdk.common/-player-handle/index.html">PlayerHandle</a> via <a href="create-and-open.html">onSuccess</a>. If any step fails, the player is destroyed and <a href="create-and-open.html">onError</a> is called.</p><p class="paragraph">Internally this calls <a href="../-yb-video/create-player.html">YbVideo.createPlayer</a> then <a href="../-yb-video/open-content.html">YbVideo.openContent</a> inside the <a href="create-and-open.html">owner</a>'s lifecycle coroutine scope. The coroutine is automatically cancelled if the lifecycle owner is destroyed before the operation completes.</p><h4 class="">Parameters</h4><div class="table"><div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>owner</span></span></u></div></span></div><div><div class="title"><p class="paragraph">A <a href="https://developer.android.com/reference/kotlin/androidx/lifecycle/LifecycleOwner.html">LifecycleOwner</a> whose coroutine scope is used. Typically an <code class="lang-kotlin">Activity</code> or <code class="lang-kotlin">Fragment</code>.</p></div></div></div></div><div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>config</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Playback configuration. See <a href="../../com.ybvr.sdk.common/-playback-config/index.html">PlaybackConfig</a> for required fields.</p></div></div></div></div><div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span>on</span><wbr></wbr><span><span>Success</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Called with the ready-to-use <a href="../../com.ybvr.sdk.common/-player-handle/index.html">PlayerHandle</a> on the main thread.</p></div></div></div></div><div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span>on</span><wbr></wbr><span><span>Error</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Called with the <a href="../../com.ybvr.sdk.common/-yb-result/index.html">YbResult</a> error code on the main thread.</p></div></div></div></div></div><h4 class="">Samples</h4><div class="sample-container"><pre><code class="runnablesample monospace block lang-kotlin" theme="idea">import android.util.Log
+import androidx.lifecycle.LifecycleOwner
+import com.ybvr.sdk.common.ContentConfig
+import com.ybvr.sdk.common.PlaybackConfig
+import com.ybvr.sdk.common.PlayerHandle
+import com.ybvr.sdk.common.SignalingConfig
+import com.ybvr.sdk.common.YbResult
+import com.ybvr.sdk.core.YbVideo
+import com.ybvr.sdk.core.YbVideoAsync
+import com.ybvr.sdk.core.YbVideoView
+
+fun main() { 
+   //sampleStart 
+   val config = PlaybackConfig(
+    ContentConfig(videoUrl = VIDEO_URL),
+    SignalingConfig.Auto,
+)
+
+YbVideoAsync.createAndOpen(
+    owner     = owner,
+    config    = config,
+    onSuccess = { handle -&gt;
+        onHandle(handle)
+        videoView.attach(handle)
+        YbVideo.Play(handle)
+    },
+    onError = { result -&gt;
+        Log.e(&quot;YBVR&quot;, &quot;Failed to open player: $result&quot;)
+    },
+) 
+   //sampleEnd
+}</code></pre></div></div></div>
+</div>
+      <div class="footer">
+        <span class="go-to-top-icon"><a href="#content" id="go-to-top-link"></a></span><span>© 2026 Copyright</span><span
+                class="pull-right"><span>Generated by </span><a
+                href="https://github.com/Kotlin/dokka"><span>dokka</span><span class="padded-icon"></span></a></span>
+      </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

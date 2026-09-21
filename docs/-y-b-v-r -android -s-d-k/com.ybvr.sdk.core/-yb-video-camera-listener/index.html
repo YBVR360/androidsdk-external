@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html class="no-js">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>YbVideoCameraListener</title>
+    <link href="../../../images/logo-icon.svg" rel="icon" type="image/svg">
+    <script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js","js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+    if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+            document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+    } else {
+        const savedDarkMode = JSON.parse(storage)
+        if(savedDarkMode === true) {
+            document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+    }
+    </script>
+<script type="text/javascript" src="https://unpkg.com/kotlin-playground@1/dist/playground.min.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async="async"></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../styles/font-jb-sans-auto.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/clipboard.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer="defer"></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/symbol-parameters-wrapper_deferred.js" defer="defer"></script>
+</head>
+<body>
+    <div class="root">
+<nav class="navigation" id="navigation-wrapper">
+    <div class="navigation--inner">
+        <div class="navigation-title">
+            <button class="menu-toggle" id="menu-toggle" type="button">toggle menu</button>
+            <div class="library-name">
+                    <a class="library-name--link" href="../../../index.html">
+                            YBVR Android SDK
+                    </a>
+            </div>
+            <div class="library-version">
+28.0.251100            </div>
+        </div>
+        <div class="filter-section" id="filter-section">
+                <button class="platform-tag platform-selector jvm-like" data-active="" data-filter=":sdk:dokkaHtml/release">androidJvm</button>
+        </div>
+    </div>
+    <div class="navigation-controls">
+        <button class="navigation-controls--btn navigation-controls--theme" id="theme-toggle-button" type="button">switch theme</button>
+        <div class="navigation-controls--btn navigation-controls--search" id="searchBar" role="button">search in API</div>
+    </div>
+</nav>
+        <div id="container">
+            <div class="sidebar" id="leftColumn">
+                <div class="sidebar--inner" id="sideMenu"></div>
+            </div>
+            <div id="main">
+<div class="main-content" data-page-type="classlike" id="content" pageIds="YBVR Android SDK::com.ybvr.sdk.core/YbVideoCameraListener///PointingToDeclaration//165651098">
+  <div class="breadcrumbs"><a href="../../../index.html">YBVR Android SDK</a><span class="delimiter">/</span><a href="../index.html">com.ybvr.sdk.core</a><span class="delimiter">/</span><span class="current">YbVideoCameraListener</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Yb</span><wbr></wbr><span>Video</span><wbr></wbr><span>Camera</span><wbr></wbr><span><span>Listener</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":sdk:dokkaHtml/release"><div class="symbol monospace"><span class="token keyword">interface </span><a href="index.html">YbVideoCameraListener</a></div><p class="paragraph">Callback interface for camera-switch lifecycle events.</p><p class="paragraph">Register with <a href="../-yb-video/add-camera-listener.html">YbVideo.addCameraListener</a>; remove with <a href="../-yb-video/remove-camera-listener.html">YbVideo.removeCameraListener</a>. All callbacks fire on the main thread. Every method has a default no-op implementation; override only what you need.</p><p class="paragraph">The equivalent <span data-unresolved-link="kotlinx.coroutines.flow/StateFlow///PointingToDeclaration/">kotlinx.coroutines.flow.StateFlow</span> observer is <a href="../-yb-video/-get-camera-change-state.html">YbVideo.GetCameraChangeState</a>.</p></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="FUNCTION">
+        <h2 class="">Functions</h2>
+        <div class="table"><a data-name="-1705368481%2FFunctions%2F165651098" anchor-label="onCameraChangeCancelled" id="-1705368481%2FFunctions%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+          <div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="on-camera-change-cancelled.html"><span>on</span><wbr></wbr><span>Camera</span><wbr></wbr><span>Change</span><wbr></wbr><span><span>Cancelled</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1705368481%2FFunctions%2F165651098"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":sdk:dokkaHtml/release"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="on-camera-change-cancelled.html"><span class="token function">onCameraChangeCancelled</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">handle<span class="token operator">: </span><a href="../../com.ybvr.sdk.common/-player-handle/index.html">PlayerHandle</a><span class="token punctuation">, </span></span><span class="parameter ">restoredCamera<span class="token operator">: </span><a href="../../com.ybvr.sdk.common/-camera/index.html">Camera</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">The camera switch was cancelled — the decoder stayed on the previous format or the 5-second timeout expired.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1760478355%2FFunctions%2F165651098" anchor-label="onCameraChangeConfirmed" id="-1760478355%2FFunctions%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+          <div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="on-camera-change-confirmed.html"><span>on</span><wbr></wbr><span>Camera</span><wbr></wbr><span>Change</span><wbr></wbr><span><span>Confirmed</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1760478355%2FFunctions%2F165651098"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":sdk:dokkaHtml/release"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="on-camera-change-confirmed.html"><span class="token function">onCameraChangeConfirmed</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">handle<span class="token operator">: </span><a href="../../com.ybvr.sdk.common/-player-handle/index.html">PlayerHandle</a><span class="token punctuation">, </span></span><span class="parameter ">camera<span class="token operator">: </span><a href="../../com.ybvr.sdk.common/-camera/index.html">Camera</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">The decoder confirmed the camera switch. Safe to swap compositor panels and resize output surfaces.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2145955749%2FFunctions%2F165651098" anchor-label="onCameraChangePending" id="2145955749%2FFunctions%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+          <div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="on-camera-change-pending.html"><span>on</span><wbr></wbr><span>Camera</span><wbr></wbr><span>Change</span><wbr></wbr><span><span>Pending</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2145955749%2FFunctions%2F165651098"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":sdk:dokkaHtml/release"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="on-camera-change-pending.html"><span class="token function">onCameraChangePending</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">handle<span class="token operator">: </span><a href="../../com.ybvr.sdk.common/-player-handle/index.html">PlayerHandle</a><span class="token punctuation">, </span></span><span class="parameter ">incoming<span class="token operator">: </span><a href="../../com.ybvr.sdk.common/-camera/index.html">Camera</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">A camera switch was requested. The incoming renderer has pre-warmed but the decoder has not yet confirmed. Do not swap compositor panels or resize surfaces yet.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="977576050%2FFunctions%2F165651098" anchor-label="onVideoFormatChanged" id="977576050%2FFunctions%2F165651098" data-filterable-set=":sdk:dokkaHtml/release"></a>
+          <div class="table-row" data-filterable-current=":sdk:dokkaHtml/release" data-filterable-set=":sdk:dokkaHtml/release">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="on-video-format-changed.html"><span>on</span><wbr></wbr><span>Video</span><wbr></wbr><span>Format</span><wbr></wbr><span><span>Changed</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="977576050%2FFunctions%2F165651098"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":sdk:dokkaHtml/release"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="on-video-format-changed.html"><span class="token function">onVideoFormatChanged</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">handle<span class="token operator">: </span><a href="../../com.ybvr.sdk.common/-player-handle/index.html">PlayerHandle</a><span class="token punctuation">, </span></span><span class="parameter ">info<span class="token operator">: </span><a href="../../com.ybvr.sdk.common/-video-format-info/index.html">VideoFormatInfo</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">The video format changed in a meaningful way — camera switched, geometry updated, or stereo mode changed. Pure ABR representation changes (same camera, different decoded dimensions) do NOT trigger this callback; use <a href="../-yb-video/-get-video-format.html">YbVideo.GetVideoFormat</a> to read current dimensions at any time.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      <div class="footer">
+        <span class="go-to-top-icon"><a href="#content" id="go-to-top-link"></a></span><span>© 2026 Copyright</span><span
+                class="pull-right"><span>Generated by </span><a
+                href="https://github.com/Kotlin/dokka"><span>dokka</span><span class="padded-icon"></span></a></span>
+      </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

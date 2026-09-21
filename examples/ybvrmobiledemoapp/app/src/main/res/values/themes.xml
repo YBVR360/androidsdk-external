@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+        Dark, with an explicit window background matching the app's own.
+
+        The window is painted before Compose draws anything, so a light parent theme shows a white
+        flash for the length of a cold start. Both the content list and the player are dark, so the
+        launch window is too.
+    -->
+    <style name="Theme.YBVRAndroidSDK" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:colorBackground">@color/window_background</item>
+        <item name="android:statusBarColor">@color/window_background</item>
+        <item name="android:navigationBarColor">@color/window_background</item>
+    </style>
+</resources>
