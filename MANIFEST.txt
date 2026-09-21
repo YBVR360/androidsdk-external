@@ -1,8 +1,8 @@
 YBVR Android SDK — release manifest
 sdk:        28.0.251100
 exoplayer:  2.14.0
-built:      2026-09-17T13:20:36Z
-commit:     ad04a44
+built:      2026-09-21T17:56:03Z
+commit:     3737d2b
 
 sha256:
   b89055b64335f5663e50ad32649023b0f4e58a13551f689b8ecbf7456a57a593  com/ybvr/android/exoplayer/exoplayer-common/2.14.0/exoplayer-common-2.14.0.aar
@@ -31,5 +31,5 @@ sha256:
   6ef69d567c0c1b16e1cf9e984c4baedfb8f72a9e39c31f134a84dc229e77b6c2  com/ybvr/android/exoplayer/extension-rtmp/2.14.0/extension-rtmp-2.14.0.pom
   e4256c90d12d930db6eae5dc0d0caf1a7f31b8d1ff78a0ca343ced1c56a1788f  com/ybvr/android/exoplayer/ybvr-libraries/2.14.0/ybvr-libraries-2.14.0.aar
   f14db3ad317af1d9389017cf9c07f7c022d5ce03cf42ba10df633b315110c4ac  com/ybvr/android/exoplayer/ybvr-libraries/2.14.0/ybvr-libraries-2.14.0.pom
-  836e81101c0b02b9b19e43e8cb2b6299168a26b8d92a318aaf7285e3f808d991  com/ybvr/sdk/28.0.251100/sdk-28.0.251100.aar
+  d13c695f1cdba607cf281855aeb9addcef371a47b04b63bb1ba0da8ef5965f13  com/ybvr/sdk/28.0.251100/sdk-28.0.251100.aar
   478951669d859275f614ad21679b9cdaf68eaa96505f1c21c3542a8ff4505527  com/ybvr/sdk/28.0.251100/sdk-28.0.251100.pom

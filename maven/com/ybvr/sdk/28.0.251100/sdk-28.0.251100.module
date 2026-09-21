@@ -112,11 +112,11 @@
         {
           "name": "sdk-28.0.251100.aar",
           "url": "sdk-28.0.251100.aar",
-          "size": 325003,
-          "sha512": "5df05341d3cbcf39470cb9c663440cbb7b2241868f770a8fabafb37b16f55b5447af49daad7f331fa7dca53b56d7bc2bcd12053b3398edba19e9aa46894c23ab",
-          "sha256": "836e81101c0b02b9b19e43e8cb2b6299168a26b8d92a318aaf7285e3f808d991",
-          "sha1": "0ab670bd15ee5c2734342335898ba969cf1e9ac5",
-          "md5": "3933a9630d13fde839f05c15eb712b7d"
+          "size": 327485,
+          "sha512": "af32ad92eb6fd30e75bb1bd90074c730f5b118478063794a602434a8f92713d8fe9d703abd8f7d01eb3359e05f9cef8f7f17132fd52ed1f79ce1e5074fb231fe",
+          "sha256": "d13c695f1cdba607cf281855aeb9addcef371a47b04b63bb1ba0da8ef5965f13",
+          "sha1": "bfcae1536889db3f9a9b0c86c913a143ced36e6b",
+          "md5": "d73fde56dd2c5b81d398df7c60cbd1fa"
         }
       ]
     },
@@ -253,11 +253,11 @@
         {
           "name": "sdk-28.0.251100.aar",
           "url": "sdk-28.0.251100.aar",
-          "size": 325003,
-          "sha512": "5df05341d3cbcf39470cb9c663440cbb7b2241868f770a8fabafb37b16f55b5447af49daad7f331fa7dca53b56d7bc2bcd12053b3398edba19e9aa46894c23ab",
-          "sha256": "836e81101c0b02b9b19e43e8cb2b6299168a26b8d92a318aaf7285e3f808d991",
-          "sha1": "0ab670bd15ee5c2734342335898ba969cf1e9ac5",
-          "md5": "3933a9630d13fde839f05c15eb712b7d"
+          "size": 327485,
+          "sha512": "af32ad92eb6fd30e75bb1bd90074c730f5b118478063794a602434a8f92713d8fe9d703abd8f7d01eb3359e05f9cef8f7f17132fd52ed1f79ce1e5074fb231fe",
+          "sha256": "d13c695f1cdba607cf281855aeb9addcef371a47b04b63bb1ba0da8ef5965f13",
+          "sha1": "bfcae1536889db3f9a9b0c86c913a143ced36e6b",
+          "md5": "d73fde56dd2c5b81d398df7c60cbd1fa"
         }
       ]
     }

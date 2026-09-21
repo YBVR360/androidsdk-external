@@ -48,14 +48,15 @@ to copy into `libs/` and no versions for you to keep in sync by hand.
 | `maven/` | The Maven repository: AARs and POMs |
 | `docs/` | API reference (open `docs/index.html`) |
 | `examples/ybvrxrdemoapp/` | Runnable Android XR sample consuming `maven/` |
+| `examples/ybvrmobiledemoapp/` | Runnable phone/tablet sample consuming `maven/` |
 | `MANIFEST.txt` | Versions, build date, SHA-256 of every artifact |
 
-## Running the example
+## Running the examples
 
 ```bash
-cd examples/ybvrxrdemoapp
-./gradlew :app:assembleDebug
+(cd examples/ybvrxrdemoapp && ./gradlew :app:assembleDebug)
+(cd examples/ybvrmobiledemoapp && ./gradlew :app:assembleDebug)
 ```
 
-It resolves the SDK from `maven/` by relative path, so it works straight from a
+Each resolves the SDK from `maven/` by relative path, so they work straight from a
 clone with no extra setup.

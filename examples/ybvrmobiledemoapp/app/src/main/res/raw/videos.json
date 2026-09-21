@@ -1,0 +1,88 @@
+{
+  "videos": [
+    {
+      "name": "Laver Cup CR v1",
+      "url": "https://europe-cdn.origin.ybvr.com/streaming/smoketests/lavercupday2/LC-CRonly.mpd",
+      "isLive": false,
+      "signalingVersion": "stamped",
+      "contentType": "multiview"
+    },
+    {
+      "name": "BMX dirt HighLights CROOM ONLY",
+      "url": "https://uswest-cdn.origin.ybvr.com/streaming/vod/xgames/summer2023/X-Games-BMX-Dirt/multicam.mpd",
+      "isLive": false,
+      "signalingVersion": "stamped",
+      "contentType": "multiview"
+    },
+    {
+      "name": "NASCAR Xfinity Series Championship in 40",
+      "url": "https://uswest-cdn.origin.ybvr.com/streaming/vod/nascar/PhoenixXfinitySeries_5Nov22/45mn/multicam.mpd",
+      "isLive": false,
+      "signalingVersion": "stamped",
+      "contentType": "multiview"
+    },
+    {
+      "name": "NASCAR Cup Series Behind the Scenes - Equidome",
+      "url": "https://europe-cdn.origin.ybvr.com/streaming/vod/xtadium_demo/nascar/PhoenixCupSeries_6Nov22/BTS/166812438210668.mpd",
+      "isLive": false,
+      "signalingVersion": "stamped",
+      "contentType": "immersive"
+    },
+    {
+      "name": "UFC Flyweight Bout: Full Fight Replay",
+      "url": "https://europe-cdn.origin.ybvr.com/streaming/vod/xtadium_demo/UFC/LFA141_9Sep22/Reyes_vs_Gurule/multicam.mpd",
+      "isLive": false,
+      "signalingVersion": "stamped",
+      "contentType": "multiview"
+    },
+    {
+      "name": "BBB flat NS",
+      "url": "https://rdmedia.bbc.co.uk/bbb/2/client_manifest-common_init.mpd",
+      "isLive": false,
+      "signalingVersion": "ns_flat_mono",
+      "contentType": "single-view"
+    },
+    {
+      "name": "Basketball CM32",
+      "url": "https://europe-cdn.origin.ybvr.com/streaming/euroliga/2023/RM-FCB-26Jan23_3mn/multicam.mpd",
+      "isLive": false,
+      "signalingVersion": "stamped",
+      "contentType": "immersive"
+    },
+    {
+      "name": "CRv2",
+      "url": "https://europe-cdn.origin.ybvr.com/streaming/vod/OnBoarding-2026/CR/onboarding_crv2_lib264_signaling_v4.json",
+      "isLive": false,
+      "signalingVersion": "stamped",
+      "contentType": "multiview"
+    },
+    {
+      "name": "180x1",
+      "url": "https://europe-cdn.origin.ybvr.com/streaming/vod/OnBoarding-2026/180-1/onboarding_180_1_signaling_v4.json",
+      "isLive": false,
+      "signalingVersion": "stamped",
+      "contentType": "immersive"
+    },
+    {
+      "name": "180x2",
+      "url": "https://europe-cdn.origin.ybvr.com/streaming/vod/OnBoarding-2026/180-2/onboarding_180_2_signaling_v4.json",
+      "isLive": false,
+      "signalingVersion": "stamped",
+      "contentType": "multiview"
+    },
+    {
+      "name": "360",
+      "url": "https://europe-cdn.origin.ybvr.com/streaming/vod/OnBoarding-2026/360/onboarding_360_1_signaling_v4.json",
+      "isLive": false,
+      "signalingVersion": "stamped",
+      "contentType": "immersive"
+    },
+    {
+      "name": "Multi Audio & Subtitles",
+      "url": "https://dev.origin.ybvr.com/streaming/vod/signalingv4/2xFLAT/origin/live_signaling_v4.json",
+      "isLive": false,
+      "signalingVersion": "stamped",
+      "contentType": "multiview"
+    }
+  ]
+}

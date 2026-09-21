@@ -239,6 +239,10 @@ $dokka.location:com.ybvr.sdk.common/Subtitle/Subtitle/#kotlin.String#kotlin.Stri
 $dokka.location:com.ybvr.sdk.common/Subtitle/channelId/#/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.common/-subtitle/channel-id.html
 $dokka.location:com.ybvr.sdk.common/Subtitle/language/#/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.common/-subtitle/language.html
 $dokka.location:com.ybvr.sdk.common/Subtitle/strUrl/#/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.common/-subtitle/str-url.html
+$dokka.location:com.ybvr.sdk.common/TrackSelectionState///PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.common/-track-selection-state/index.html
+$dokka.location:com.ybvr.sdk.common/TrackSelectionState/TrackSelectionState/#kotlin.String?#kotlin.String?/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.common/-track-selection-state/-track-selection-state.html
+$dokka.location:com.ybvr.sdk.common/TrackSelectionState/audioLanguage/#/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.common/-track-selection-state/audio-language.html
+$dokka.location:com.ybvr.sdk.common/TrackSelectionState/subtitleLanguage/#/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.common/-track-selection-state/subtitle-language.html
 $dokka.location:com.ybvr.sdk.common/VideoFormatInfo///PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.common/-video-format-info/index.html
 $dokka.location:com.ybvr.sdk.common/VideoFormatInfo/VideoFormatInfo/#kotlin.Int#kotlin.Int#kotlin.collections.List[com.ybvr.sdk.common.Geometry]#com.ybvr.sdk.common.StereoMode#kotlin.Boolean#com.ybvr.sdk.common.Camera?/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.common/-video-format-info/-video-format-info.html
 $dokka.location:com.ybvr.sdk.common/VideoFormatInfo/activeCamera/#/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.common/-video-format-info/active-camera.html
@@ -343,6 +347,7 @@ $dokka.location:com.ybvr.sdk.core/YbVideo/GetPointsOfView/#com.ybvr.sdk.common.P
 $dokka.location:com.ybvr.sdk.core/YbVideo/GetSelectedAudioTrack/#com.ybvr.sdk.common.PlayerHandle/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.core/-yb-video/-get-selected-audio-track.html
 $dokka.location:com.ybvr.sdk.core/YbVideo/GetSelectedSubtitleTrack/#com.ybvr.sdk.common.PlayerHandle/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.core/-yb-video/-get-selected-subtitle-track.html
 $dokka.location:com.ybvr.sdk.core/YbVideo/GetSubtitleTracks/#com.ybvr.sdk.common.PlayerHandle/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.core/-yb-video/-get-subtitle-tracks.html
+$dokka.location:com.ybvr.sdk.core/YbVideo/GetTrackSelectionState/#com.ybvr.sdk.common.PlayerHandle/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.core/-yb-video/-get-track-selection-state.html
 $dokka.location:com.ybvr.sdk.core/YbVideo/GetVideoFormat/#com.ybvr.sdk.common.PlayerHandle/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.core/-yb-video/-get-video-format.html
 $dokka.location:com.ybvr.sdk.core/YbVideo/GetVideoFormatState/#com.ybvr.sdk.common.PlayerHandle/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.core/-yb-video/-get-video-format-state.html
 $dokka.location:com.ybvr.sdk.core/YbVideo/GetVolume/#com.ybvr.sdk.common.PlayerHandle/PointingToDeclaration/-y-b-v-r -android -s-d-k/com.ybvr.sdk.core/-yb-video/-get-volume.html

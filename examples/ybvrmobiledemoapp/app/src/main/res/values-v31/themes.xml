@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+        Android 12 replaced the starting window with a system splash screen that every app gets,
+        whether it asks for one or not. It takes its background from windowSplashScreenBackground
+        rather than windowBackground, so setting only the latter leaves a light splash on modern
+        devices even though the launch window itself is dark.
+    -->
+    <style name="Theme.YBVRAndroidSDK" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:colorBackground">@color/window_background</item>
+        <item name="android:statusBarColor">@color/window_background</item>
+        <item name="android:navigationBarColor">@color/window_background</item>
+        <item name="android:windowSplashScreenBackground">@color/window_background</item>
+    </style>
+</resources>
