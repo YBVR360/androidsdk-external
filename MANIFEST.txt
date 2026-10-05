@@ -1,35 +1,37 @@
 YBVR Android SDK — release manifest
-sdk:        28.0.251100
+sdk:        28.1.261000
 exoplayer:  2.14.0
-built:      2026-09-21T17:56:03Z
-commit:     3737d2b
+built:      2026-10-05T15:19:18Z
+commit:     b30114c
 
 sha256:
-  b89055b64335f5663e50ad32649023b0f4e58a13551f689b8ecbf7456a57a593  com/ybvr/android/exoplayer/exoplayer-common/2.14.0/exoplayer-common-2.14.0.aar
-  c4b59a2a648033025fa261b07f7b4ad717610c252ceccce94b298c2033b94b86  com/ybvr/android/exoplayer/exoplayer-common/2.14.0/exoplayer-common-2.14.0.pom
-  e3c7fe9b1520396e5e585938c04dedf57753b4f034160769a3912d3de0bc6493  com/ybvr/android/exoplayer/exoplayer-core/2.14.0/exoplayer-core-2.14.0.aar
-  d4a3fc4328be831b5fdffe537bcbf3acee80c0878432e719ff439856a77dbc76  com/ybvr/android/exoplayer/exoplayer-core/2.14.0/exoplayer-core-2.14.0.pom
-  efdf4efc702b0b064a9011f96e4363ba9f3302af9cc7312bc2834b42b437f578  com/ybvr/android/exoplayer/exoplayer-dash/2.14.0/exoplayer-dash-2.14.0.aar
-  bf9af0d6a07eecdf4d3728358efd37f2c2b3f9cdc5d5719ddd8378fd7467a438  com/ybvr/android/exoplayer/exoplayer-dash/2.14.0/exoplayer-dash-2.14.0.pom
-  fbf69822f2becd3f9fb64e985b33625cf09d5e18738e5a4bff2834ea6853a8df  com/ybvr/android/exoplayer/exoplayer-extractor/2.14.0/exoplayer-extractor-2.14.0.aar
-  222e2d55ae704d1b3576fc7508922e732178636cd0991018790b2c80cad507bb  com/ybvr/android/exoplayer/exoplayer-extractor/2.14.0/exoplayer-extractor-2.14.0.pom
-  d68fef5495e1b0cebbb33718a61d5243d59d96589c65d2bafc67d982f0f0ec4b  com/ybvr/android/exoplayer/exoplayer-hls/2.14.0/exoplayer-hls-2.14.0.aar
-  6bb308ca22edd23ca6e923b576bbb103404e07766e876bf851fba5dd905c5093  com/ybvr/android/exoplayer/exoplayer-hls/2.14.0/exoplayer-hls-2.14.0.pom
-  4efe3ceb01f4aaa6f876787a887079cc45e2ebf4e4ca7cc4e7acb767fc2b35cd  com/ybvr/android/exoplayer/exoplayer-rtsp/2.14.0/exoplayer-rtsp-2.14.0.aar
-  94149acf2b1816578f7b4a2dc8ec166b973f7cac0fd3c0570290cd47552226dd  com/ybvr/android/exoplayer/exoplayer-rtsp/2.14.0/exoplayer-rtsp-2.14.0.pom
-  8ee5dd4dbd6167aee9d0f2abface3a9045c3afe5582014c4e2fdea21b86ba37e  com/ybvr/android/exoplayer/exoplayer-smoothstreaming/2.14.0/exoplayer-smoothstreaming-2.14.0.aar
-  c30ebb6d89d4420e41204305a8b29632bbc8e991b9adfb184725146a27eb2fc9  com/ybvr/android/exoplayer/exoplayer-smoothstreaming/2.14.0/exoplayer-smoothstreaming-2.14.0.pom
-  cb54d7cdc70293ee932d1902a0749c52aaae36fc05bacc5ee3abef5f165066be  com/ybvr/android/exoplayer/exoplayer-transformer/2.14.0/exoplayer-transformer-2.14.0.aar
-  6908ed9226663daaa956908ace34054e1e14de490051764bdcaa4ba3780dba8d  com/ybvr/android/exoplayer/exoplayer-transformer/2.14.0/exoplayer-transformer-2.14.0.pom
-  9346072de7462c1fe84e2445c78c0bf58de26dafc5c68d854c6d1b278577fbd1  com/ybvr/android/exoplayer/exoplayer-ui/2.14.0/exoplayer-ui-2.14.0.aar
-  fe28419a88f1deaaa76de54040106744d246898fda02d2090445b3bab6f8bb84  com/ybvr/android/exoplayer/exoplayer-ui/2.14.0/exoplayer-ui-2.14.0.pom
-  fe3bb51cc900f28b32d7096547bc49a9408c6cf4e85fe363c2019cd2407f7bdc  com/ybvr/android/exoplayer/exoplayer/2.14.0/exoplayer-2.14.0.aar
-  b358712c6a463e5d443d21e3bfc41e440c2a58423385e2dc9334f2a2b2db4a73  com/ybvr/android/exoplayer/exoplayer/2.14.0/exoplayer-2.14.0.pom
-  284b75291d6b39e77b7b95e19b35f847193e3916e7459e763642da863b1592b4  com/ybvr/android/exoplayer/extension-cronet/2.14.0/extension-cronet-2.14.0.aar
-  471ac69fdd5d8e90f1be1104fd929a2958828042ee8057bddf7bed2d6744da63  com/ybvr/android/exoplayer/extension-cronet/2.14.0/extension-cronet-2.14.0.pom
-  e20127e78a92cf1e4ce23e88149cb8ac5559eb91041fa0b23875793021b4db64  com/ybvr/android/exoplayer/extension-rtmp/2.14.0/extension-rtmp-2.14.0.aar
-  6ef69d567c0c1b16e1cf9e984c4baedfb8f72a9e39c31f134a84dc229e77b6c2  com/ybvr/android/exoplayer/extension-rtmp/2.14.0/extension-rtmp-2.14.0.pom
-  e4256c90d12d930db6eae5dc0d0caf1a7f31b8d1ff78a0ca343ced1c56a1788f  com/ybvr/android/exoplayer/ybvr-libraries/2.14.0/ybvr-libraries-2.14.0.aar
-  f14db3ad317af1d9389017cf9c07f7c022d5ce03cf42ba10df633b315110c4ac  com/ybvr/android/exoplayer/ybvr-libraries/2.14.0/ybvr-libraries-2.14.0.pom
+  e6d2a90b08966fbb075e2fa9c77ac34e286eb476458ee15f82c87cb745bdcb4f  com/ybvr/android/exoplayer/exoplayer-common/2.14.0/exoplayer-common-2.14.0.aar
+  277f45a88804f4395f8df5ae486cb868521c5eed845fcf9b5318fd3d5c5da05f  com/ybvr/android/exoplayer/exoplayer-common/2.14.0/exoplayer-common-2.14.0.pom
+  e5aaf7b3026a5f378dff79a47999ced5a6cbc8202c4ce04ff2a623edd527ab92  com/ybvr/android/exoplayer/exoplayer-core/2.14.0/exoplayer-core-2.14.0.aar
+  ff1497e9254a5ce5cf99c6df7b5b705eeedcbc2634e94006e4dfa49f3d0706ee  com/ybvr/android/exoplayer/exoplayer-core/2.14.0/exoplayer-core-2.14.0.pom
+  3999319e499a590089a849f12a73b8ec13777074ea7afee3e31fe86d8883c5f7  com/ybvr/android/exoplayer/exoplayer-dash/2.14.0/exoplayer-dash-2.14.0.aar
+  e4991163fd10ad3bfa7aee8e37edbdf23c293e3ce76d9059b4430f3587b00352  com/ybvr/android/exoplayer/exoplayer-dash/2.14.0/exoplayer-dash-2.14.0.pom
+  404f6efe1f33530fa7c863e5fc77b436626797b4393453fee473697af6a1bfe8  com/ybvr/android/exoplayer/exoplayer-extractor/2.14.0/exoplayer-extractor-2.14.0.aar
+  3ad0931727d5ed8aa489e385b5ae7ec1751f45043f4a1aa6d9e045ea39f1d52d  com/ybvr/android/exoplayer/exoplayer-extractor/2.14.0/exoplayer-extractor-2.14.0.pom
+  e29fb1bc64938ef6265971f23372828593346aea03258ef31fa8d63d820dc507  com/ybvr/android/exoplayer/exoplayer-hls/2.14.0/exoplayer-hls-2.14.0.aar
+  8a31e1e6b5fa307330d036f0da62711eeef2690299b027b87980b2e44acb618f  com/ybvr/android/exoplayer/exoplayer-hls/2.14.0/exoplayer-hls-2.14.0.pom
+  59b01804a1764a53f9abc96b78cc8559515bb9328f9bd09db79870020715d5e9  com/ybvr/android/exoplayer/exoplayer-rtsp/2.14.0/exoplayer-rtsp-2.14.0.aar
+  824971dd78ec6e3d3f88652bd23fb8615e21e317038f6a6bf68192dd2d567af4  com/ybvr/android/exoplayer/exoplayer-rtsp/2.14.0/exoplayer-rtsp-2.14.0.pom
+  cc679c7801d5df598a3888bbe03d5076ea77153cf64b9546371a6619b77d5c6f  com/ybvr/android/exoplayer/exoplayer-smoothstreaming/2.14.0/exoplayer-smoothstreaming-2.14.0.aar
+  800f71a709d8b4ae1a0b67db293ad7a672dbc20f989621ae471ae0e1cbfc3c25  com/ybvr/android/exoplayer/exoplayer-smoothstreaming/2.14.0/exoplayer-smoothstreaming-2.14.0.pom
+  6f1a20f7d8ef17a82369cc7f2851abee8e61fd54c46ba5e5028c8900b8001acc  com/ybvr/android/exoplayer/exoplayer-transformer/2.14.0/exoplayer-transformer-2.14.0.aar
+  c5c6a6ed9f7545baa9e39be1168275ab27515d83f51f2d24498dac444e20e809  com/ybvr/android/exoplayer/exoplayer-transformer/2.14.0/exoplayer-transformer-2.14.0.pom
+  1d7b190c9ee35b406529f63557fd9c7334ffac9eedceabf239adb389f8063db3  com/ybvr/android/exoplayer/exoplayer-ui/2.14.0/exoplayer-ui-2.14.0.aar
+  9c031540da5c9e808d8f6da33e0455aecae8f165c26fb5779420ace001fae2e9  com/ybvr/android/exoplayer/exoplayer-ui/2.14.0/exoplayer-ui-2.14.0.pom
+  0c0fba88b36020a6826ce2eefc8c862ca969cc3b0b8b9dcac4d111642e764952  com/ybvr/android/exoplayer/exoplayer/2.14.0/exoplayer-2.14.0.aar
+  fc20740daa38a47f122c62df7d19565e6e8581a938c6e56c4c090eb806bd0b6b  com/ybvr/android/exoplayer/exoplayer/2.14.0/exoplayer-2.14.0.pom
+  43d3979e54eddde61e4872c4bd4a88ed8d4009f594f8a8bc4e7f136fb2b82b58  com/ybvr/android/exoplayer/extension-cronet/2.14.0/extension-cronet-2.14.0.aar
+  8c3135cf90280cd7a5fc97e921c472321a7257c040727b218c3f77aa010c3dd1  com/ybvr/android/exoplayer/extension-cronet/2.14.0/extension-cronet-2.14.0.pom
+  d005ad7dacbe2d0f60d40b428d129483403cc6d30a67f733ef63808e0b64bef0  com/ybvr/android/exoplayer/extension-rtmp/2.14.0/extension-rtmp-2.14.0.aar
+  2286db25264b51e76e9a6cf710ce43225da0e11a94b1652f4b397feceabbd127  com/ybvr/android/exoplayer/extension-rtmp/2.14.0/extension-rtmp-2.14.0.pom
+  f9f032560f29dd943da4791b00d6e576e6ae100db4a646059afe996cbe2531c0  com/ybvr/android/exoplayer/ybvr-libraries/2.14.0/ybvr-libraries-2.14.0.aar
+  4689b14b92ca0ba3feabfd9d83f3c31932f649deb697681d24d20ba5417829c4  com/ybvr/android/exoplayer/ybvr-libraries/2.14.0/ybvr-libraries-2.14.0.pom
   d13c695f1cdba607cf281855aeb9addcef371a47b04b63bb1ba0da8ef5965f13  com/ybvr/sdk/28.0.251100/sdk-28.0.251100.aar
   478951669d859275f614ad21679b9cdaf68eaa96505f1c21c3542a8ff4505527  com/ybvr/sdk/28.0.251100/sdk-28.0.251100.pom
+  f8904454cee521ada27925453cc04a9f559f30bcd661938a6f6f314793e4502c  com/ybvr/sdk/28.1.261000/sdk-28.1.261000.aar
+  0feb4e51b1555e2b52b47f12020204a212f661760ef30ff90f93f8a37f9164cf  com/ybvr/sdk/28.1.261000/sdk-28.1.261000.pom

@@ -26,11 +26,11 @@
         {
           "name": "extension-rtmp-2.14.0.aar",
           "url": "extension-rtmp-2.14.0.aar",
-          "size": 104335,
-          "sha512": "917b0dc61a141254f08f4a3a1a8129dd25bd5d25f39148aaf877e2aed42f01d149cb74af1f568accd7121f9a3558cf8fdd1e21624b04467d2ec1a6cce51ec4a5",
-          "sha256": "e20127e78a92cf1e4ce23e88149cb8ac5559eb91041fa0b23875793021b4db64",
-          "sha1": "29a1177f85e9d618e985144e2496b074c6146e4e",
-          "md5": "811f477b25f318e60538737e837741c6"
+          "size": 104341,
+          "sha512": "928f7a73987709cf47e4f06afc851355221d9ea0cf5f77963147f6014aa5f6a32bf28670c7da67443c252af5c742d12f061b185d53da2627875e9593046c6ab1",
+          "sha256": "d005ad7dacbe2d0f60d40b428d129483403cc6d30a67f733ef63808e0b64bef0",
+          "sha1": "0874e9c96f033c6faa2142f3106cb7f7aee3c9d2",
+          "md5": "ef68ec26c336dd7b94d7f92895385c03"
         }
       ]
     },
@@ -76,11 +76,11 @@
         {
           "name": "extension-rtmp-2.14.0.aar",
           "url": "extension-rtmp-2.14.0.aar",
-          "size": 104335,
-          "sha512": "917b0dc61a141254f08f4a3a1a8129dd25bd5d25f39148aaf877e2aed42f01d149cb74af1f568accd7121f9a3558cf8fdd1e21624b04467d2ec1a6cce51ec4a5",
-          "sha256": "e20127e78a92cf1e4ce23e88149cb8ac5559eb91041fa0b23875793021b4db64",
-          "sha1": "29a1177f85e9d618e985144e2496b074c6146e4e",
-          "md5": "811f477b25f318e60538737e837741c6"
+          "size": 104341,
+          "sha512": "928f7a73987709cf47e4f06afc851355221d9ea0cf5f77963147f6014aa5f6a32bf28670c7da67443c252af5c742d12f061b185d53da2627875e9593046c6ab1",
+          "sha256": "d005ad7dacbe2d0f60d40b428d129483403cc6d30a67f733ef63808e0b64bef0",
+          "sha1": "0874e9c96f033c6faa2142f3106cb7f7aee3c9d2",
+          "md5": "ef68ec26c336dd7b94d7f92895385c03"
         }
       ]
     }

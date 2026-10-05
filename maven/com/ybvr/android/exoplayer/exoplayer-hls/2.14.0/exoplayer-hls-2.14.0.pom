@@ -42,5 +42,11 @@
       <version>2.14.0</version>
       <scope>runtime</scope>
     </dependency>
+    <dependency>
+      <groupId>com.ybvr.android.exoplayer</groupId>
+      <artifactId>ybvr-libraries</artifactId>
+      <version>2.14.0</version>
+      <scope>runtime</scope>
+    </dependency>
   </dependencies>
 </project>

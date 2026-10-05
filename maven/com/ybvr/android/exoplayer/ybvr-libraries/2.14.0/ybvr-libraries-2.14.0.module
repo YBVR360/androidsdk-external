@@ -26,11 +26,11 @@
         {
           "name": "ybvr-libraries-2.14.0.aar",
           "url": "ybvr-libraries-2.14.0.aar",
-          "size": 714305,
-          "sha512": "5cc7e1691ba4d6169f68dad7840268fe39dc4407bcd5b85748b6cef390bc8e84cbbeab3e261d54ea4373c9beecf2b5fc34d6a5006b06d30a57582766955dabe7",
-          "sha256": "e4256c90d12d930db6eae5dc0d0caf1a7f31b8d1ff78a0ca343ced1c56a1788f",
-          "sha1": "8591c43dcfc4a0601bc8ded7f35fc16571b8c0b4",
-          "md5": "edac880f68f452dbf1099628ff1ca145"
+          "size": 714276,
+          "sha512": "01c48805eadba830f3c42fb7af5391d6de553e80e1c5b8c03345ee7d6c757c8a5c2ce5bc099922063f66bfcc4e4b5dcabe029812f17bfb84b7268e8c893aeabc",
+          "sha256": "f9f032560f29dd943da4791b00d6e576e6ae100db4a646059afe996cbe2531c0",
+          "sha1": "77dff02e4fcc7fc4fa02aeffac839fa3caca5f28",
+          "md5": "960701233794dc9b39fcefbd2cbf4518"
         }
       ]
     },
@@ -62,11 +62,11 @@
         {
           "name": "ybvr-libraries-2.14.0.aar",
           "url": "ybvr-libraries-2.14.0.aar",
-          "size": 714305,
-          "sha512": "5cc7e1691ba4d6169f68dad7840268fe39dc4407bcd5b85748b6cef390bc8e84cbbeab3e261d54ea4373c9beecf2b5fc34d6a5006b06d30a57582766955dabe7",
-          "sha256": "e4256c90d12d930db6eae5dc0d0caf1a7f31b8d1ff78a0ca343ced1c56a1788f",
-          "sha1": "8591c43dcfc4a0601bc8ded7f35fc16571b8c0b4",
-          "md5": "edac880f68f452dbf1099628ff1ca145"
+          "size": 714276,
+          "sha512": "01c48805eadba830f3c42fb7af5391d6de553e80e1c5b8c03345ee7d6c757c8a5c2ce5bc099922063f66bfcc4e4b5dcabe029812f17bfb84b7268e8c893aeabc",
+          "sha256": "f9f032560f29dd943da4791b00d6e576e6ae100db4a646059afe996cbe2531c0",
+          "sha1": "77dff02e4fcc7fc4fa02aeffac839fa3caca5f28",
+          "md5": "960701233794dc9b39fcefbd2cbf4518"
         }
       ]
     }

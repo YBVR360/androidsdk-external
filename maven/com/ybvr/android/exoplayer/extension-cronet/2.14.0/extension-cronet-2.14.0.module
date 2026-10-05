@@ -35,11 +35,11 @@
         {
           "name": "extension-cronet-2.14.0.aar",
           "url": "extension-cronet-2.14.0.aar",
-          "size": 26101,
-          "sha512": "f4baa3278c1da4df0eeffbacf44a6093e51971df1bf1845f6be15c84e92526194685cd622c38eece9430559941a9fdcf290562de5269e8ba464920b11cdd0ebc",
-          "sha256": "284b75291d6b39e77b7b95e19b35f847193e3916e7459e763642da863b1592b4",
-          "sha1": "d9481abe925a8c32b12371854e2bccee05d4ddaf",
-          "md5": "3d906bd0463b689f4635c786eef12c98"
+          "size": 26111,
+          "sha512": "74ee347c73339bea2b091b38b06a800db70a3d6053be61f9de5aeb97afc03a632faa95181bd98d9d7c8301e4350ab6fa4e970cb19e413631923ff1f75151a5b1",
+          "sha256": "43d3979e54eddde61e4872c4bd4a88ed8d4009f594f8a8bc4e7f136fb2b82b58",
+          "sha1": "34685716601aafd1059d92d61fddd980d8f3251d",
+          "md5": "b468ece381036419be944f6f912d55f5"
         }
       ]
     },
@@ -78,11 +78,11 @@
         {
           "name": "extension-cronet-2.14.0.aar",
           "url": "extension-cronet-2.14.0.aar",
-          "size": 26101,
-          "sha512": "f4baa3278c1da4df0eeffbacf44a6093e51971df1bf1845f6be15c84e92526194685cd622c38eece9430559941a9fdcf290562de5269e8ba464920b11cdd0ebc",
-          "sha256": "284b75291d6b39e77b7b95e19b35f847193e3916e7459e763642da863b1592b4",
-          "sha1": "d9481abe925a8c32b12371854e2bccee05d4ddaf",
-          "md5": "3d906bd0463b689f4635c786eef12c98"
+          "size": 26111,
+          "sha512": "74ee347c73339bea2b091b38b06a800db70a3d6053be61f9de5aeb97afc03a632faa95181bd98d9d7c8301e4350ab6fa4e970cb19e413631923ff1f75151a5b1",
+          "sha256": "43d3979e54eddde61e4872c4bd4a88ed8d4009f594f8a8bc4e7f136fb2b82b58",
+          "sha1": "34685716601aafd1059d92d61fddd980d8f3251d",
+          "md5": "b468ece381036419be944f6f912d55f5"
         }
       ]
     }

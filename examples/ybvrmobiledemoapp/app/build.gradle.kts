@@ -75,7 +75,7 @@ dependencies {
     implementation("com.google.code.gson:gson:2.8.8")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     // The whole ExoPlayer graph arrives transitively through this one coordinate.
-    implementation("com.ybvr:sdk:28.0.251100")
+    implementation("com.ybvr:sdk:28.1.261000")
 
     // Optional. :sdk already brings guava 27.1-android transitively (exoplayer-common
     // declares it as `api`, and the POM carries that through), which is enough for

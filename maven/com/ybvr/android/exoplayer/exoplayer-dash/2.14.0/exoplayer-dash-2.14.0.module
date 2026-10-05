@@ -26,11 +26,11 @@
         {
           "name": "exoplayer-dash-2.14.0.aar",
           "url": "exoplayer-dash-2.14.0.aar",
-          "size": 156900,
-          "sha512": "fe1810616d01075c57c27fab89bb96506c36c1e42a3373d5e90774cb4175a020f45b4d74d720c456d5dc7150a442cf6f15813cad387c6e0abdce90ec66ad4c5b",
-          "sha256": "efdf4efc702b0b064a9011f96e4363ba9f3302af9cc7312bc2834b42b437f578",
-          "sha1": "14a4562986515405f00b94442f3b9b936cb53d76",
-          "md5": "9baff2bce8add5a1c284f357366692cf"
+          "size": 156911,
+          "sha512": "1cb7ad6d1c640549a939528a6dc0d0ef68f537e3568b76baf791b000150c3df4a4204e664cac0e160e7b1b7ffa2e1806793a0daf6d1c8e10cf97ffde911956af",
+          "sha256": "3999319e499a590089a849f12a73b8ec13777074ea7afee3e31fe86d8883c5f7",
+          "sha1": "6c22e402ff837d94c73a81f75dc35bec3fda84d8",
+          "md5": "794242783dd61eee462d97ddbc6968d5"
         }
       ]
     },
@@ -62,11 +62,11 @@
         {
           "name": "exoplayer-dash-2.14.0.aar",
           "url": "exoplayer-dash-2.14.0.aar",
-          "size": 156900,
-          "sha512": "fe1810616d01075c57c27fab89bb96506c36c1e42a3373d5e90774cb4175a020f45b4d74d720c456d5dc7150a442cf6f15813cad387c6e0abdce90ec66ad4c5b",
-          "sha256": "efdf4efc702b0b064a9011f96e4363ba9f3302af9cc7312bc2834b42b437f578",
-          "sha1": "14a4562986515405f00b94442f3b9b936cb53d76",
-          "md5": "9baff2bce8add5a1c284f357366692cf"
+          "size": 156911,
+          "sha512": "1cb7ad6d1c640549a939528a6dc0d0ef68f537e3568b76baf791b000150c3df4a4204e664cac0e160e7b1b7ffa2e1806793a0daf6d1c8e10cf97ffde911956af",
+          "sha256": "3999319e499a590089a849f12a73b8ec13777074ea7afee3e31fe86d8883c5f7",
+          "sha1": "6c22e402ff837d94c73a81f75dc35bec3fda84d8",
+          "md5": "794242783dd61eee462d97ddbc6968d5"
         }
       ]
     }

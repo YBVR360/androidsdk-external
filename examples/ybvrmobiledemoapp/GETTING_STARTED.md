@@ -4,6 +4,8 @@ Setup guide for the Android phone/tablet sample app that exercises the new `com.
 
 For the Android XR equivalent see [`../ybvrxrdemoapp/GETTING_STARTED.md`](../ybvrxrdemoapp/GETTING_STARTED.md). The two samples share their structure, theme and content list; they differ in how pixels reach the screen — XR draws into a spatial surface, mobile reprojects through the SDK's `ImmersiveRenderer`.
 
+For Meta Quest see [`../ybvrquestdemoapp/GETTING_STARTED.md`](../ybvrquestdemoapp/GETTING_STARTED.md): this sample in a Horizon OS window, plus an immersive Meta Spatial SDK presentation of the same player.
+
 ## 1. Toolchain
 
 | Tool | Version |

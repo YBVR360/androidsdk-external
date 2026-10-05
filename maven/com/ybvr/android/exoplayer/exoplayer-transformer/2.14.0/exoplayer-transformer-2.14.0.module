@@ -26,11 +26,11 @@
         {
           "name": "exoplayer-transformer-2.14.0.aar",
           "url": "exoplayer-transformer-2.14.0.aar",
-          "size": 53856,
-          "sha512": "892d277b709994ba53dffd443da82bd131a8aedb98e7daf7fb94d86ecbd8a762a903e2727e384e9baf47e88f9659839553880158adf6a84ba16a76f4e33a9efa",
-          "sha256": "cb54d7cdc70293ee932d1902a0749c52aaae36fc05bacc5ee3abef5f165066be",
-          "sha1": "87dc085287a324d9649995b36314c5655a8c3fb3",
-          "md5": "dc82d8768f7897254521e7308bde295c"
+          "size": 53871,
+          "sha512": "b524d517b5269d075563e65d81b80ec6f33963de9f51ca3d0d02b95ebdb58e432a56f03b6962143c57a38b82fe4deab536a99264f92adf2f90a463c0461f8282",
+          "sha256": "6f1a20f7d8ef17a82369cc7f2851abee8e61fd54c46ba5e5028c8900b8001acc",
+          "sha1": "bea2966bce7357fb06954d9ace35ab22671c0c16",
+          "md5": "782990ca02754978adc091b94f37a493"
         }
       ]
     },
@@ -62,11 +62,11 @@
         {
           "name": "exoplayer-transformer-2.14.0.aar",
           "url": "exoplayer-transformer-2.14.0.aar",
-          "size": 53856,
-          "sha512": "892d277b709994ba53dffd443da82bd131a8aedb98e7daf7fb94d86ecbd8a762a903e2727e384e9baf47e88f9659839553880158adf6a84ba16a76f4e33a9efa",
-          "sha256": "cb54d7cdc70293ee932d1902a0749c52aaae36fc05bacc5ee3abef5f165066be",
-          "sha1": "87dc085287a324d9649995b36314c5655a8c3fb3",
-          "md5": "dc82d8768f7897254521e7308bde295c"
+          "size": 53871,
+          "sha512": "b524d517b5269d075563e65d81b80ec6f33963de9f51ca3d0d02b95ebdb58e432a56f03b6962143c57a38b82fe4deab536a99264f92adf2f90a463c0461f8282",
+          "sha256": "6f1a20f7d8ef17a82369cc7f2851abee8e61fd54c46ba5e5028c8900b8001acc",
+          "sha1": "bea2966bce7357fb06954d9ace35ab22671c0c16",
+          "md5": "782990ca02754978adc091b94f37a493"
         }
       ]
     }

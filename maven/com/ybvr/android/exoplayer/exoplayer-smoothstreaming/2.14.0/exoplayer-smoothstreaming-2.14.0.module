@@ -26,11 +26,11 @@
         {
           "name": "exoplayer-smoothstreaming-2.14.0.aar",
           "url": "exoplayer-smoothstreaming-2.14.0.aar",
-          "size": 57431,
-          "sha512": "b0c1abb2f13bd6ad8bf4ae3793a9fa929543b1795f17b53b909e8f073129c522d324d034679e2c1c81cf91b96bff439589cb7fe38897fbfa060aff2ed042df30",
-          "sha256": "8ee5dd4dbd6167aee9d0f2abface3a9045c3afe5582014c4e2fdea21b86ba37e",
-          "sha1": "a1e295e601188b4340255ba4ed58cc3b90528029",
-          "md5": "329b7d55d9c3b55441bea894f5da91c5"
+          "size": 57437,
+          "sha512": "049bc2e3596ebb734cfb565dc5702b3791dcd861d9256422f75161c4ade778616cae24df6e788469c098093cbec675739bae8379fc863e5881f63c0750b0a434",
+          "sha256": "cc679c7801d5df598a3888bbe03d5076ea77153cf64b9546371a6619b77d5c6f",
+          "sha1": "e47b6a539000af6099bdb22c182c37d04c6dec1a",
+          "md5": "b4adbb52b851e743a90ba84166afbd5a"
         }
       ]
     },
@@ -69,11 +69,11 @@
         {
           "name": "exoplayer-smoothstreaming-2.14.0.aar",
           "url": "exoplayer-smoothstreaming-2.14.0.aar",
-          "size": 57431,
-          "sha512": "b0c1abb2f13bd6ad8bf4ae3793a9fa929543b1795f17b53b909e8f073129c522d324d034679e2c1c81cf91b96bff439589cb7fe38897fbfa060aff2ed042df30",
-          "sha256": "8ee5dd4dbd6167aee9d0f2abface3a9045c3afe5582014c4e2fdea21b86ba37e",
-          "sha1": "a1e295e601188b4340255ba4ed58cc3b90528029",
-          "md5": "329b7d55d9c3b55441bea894f5da91c5"
+          "size": 57437,
+          "sha512": "049bc2e3596ebb734cfb565dc5702b3791dcd861d9256422f75161c4ade778616cae24df6e788469c098093cbec675739bae8379fc863e5881f63c0750b0a434",
+          "sha256": "cc679c7801d5df598a3888bbe03d5076ea77153cf64b9546371a6619b77d5c6f",
+          "sha1": "e47b6a539000af6099bdb22c182c37d04c6dec1a",
+          "md5": "b4adbb52b851e743a90ba84166afbd5a"
         }
       ]
     }

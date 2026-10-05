@@ -85,7 +85,7 @@ dependencies {
     implementation("com.google.guava:guava:31.1-android")
     implementation("com.google.ar.sceneform:sceneform-base:1.17.1")
     // The whole ExoPlayer graph arrives transitively through this one coordinate.
-    implementation("com.ybvr:sdk:28.0.251100")
+    implementation("com.ybvr:sdk:28.1.261000")
     implementation("androidx.compose.runtime:runtime-livedata")
     implementation("androidx.multidex:multidex:2.0.1")
 

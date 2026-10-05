@@ -26,11 +26,11 @@
         {
           "name": "exoplayer-rtsp-2.14.0.aar",
           "url": "exoplayer-rtsp-2.14.0.aar",
-          "size": 116432,
-          "sha512": "8207dd45f10ef3e40e4a335016de02b32f51c6fcfa9ae54cc51f1694c91393a24ee4904ee8c0c84f5a82245f27ea88e534e11c79aeef2ad7fcf3184d2a216e10",
-          "sha256": "4efe3ceb01f4aaa6f876787a887079cc45e2ebf4e4ca7cc4e7acb767fc2b35cd",
-          "sha1": "ee24778735c09469656b58ae3c6f196b0f1cdc54",
-          "md5": "9d9cff5e4ac87038415d28541ec7f662"
+          "size": 116445,
+          "sha512": "3883f7e5765570d0487bbd5d0968420a982af2907264a02dee40d8b93dc4b4cde3e32be009e78866f430a864f7896964a8e6236cf2bddf8f645867d43ff84567",
+          "sha256": "59b01804a1764a53f9abc96b78cc8559515bb9328f9bd09db79870020715d5e9",
+          "sha1": "1d96c9bc0049712b5125ab8400dd2d26afc6a2d0",
+          "md5": "d86f287610e8a3fd13a895530fafbc01"
         }
       ]
     },
@@ -62,11 +62,11 @@
         {
           "name": "exoplayer-rtsp-2.14.0.aar",
           "url": "exoplayer-rtsp-2.14.0.aar",
-          "size": 116432,
-          "sha512": "8207dd45f10ef3e40e4a335016de02b32f51c6fcfa9ae54cc51f1694c91393a24ee4904ee8c0c84f5a82245f27ea88e534e11c79aeef2ad7fcf3184d2a216e10",
-          "sha256": "4efe3ceb01f4aaa6f876787a887079cc45e2ebf4e4ca7cc4e7acb767fc2b35cd",
-          "sha1": "ee24778735c09469656b58ae3c6f196b0f1cdc54",
-          "md5": "9d9cff5e4ac87038415d28541ec7f662"
+          "size": 116445,
+          "sha512": "3883f7e5765570d0487bbd5d0968420a982af2907264a02dee40d8b93dc4b4cde3e32be009e78866f430a864f7896964a8e6236cf2bddf8f645867d43ff84567",
+          "sha256": "59b01804a1764a53f9abc96b78cc8559515bb9328f9bd09db79870020715d5e9",
+          "sha1": "1d96c9bc0049712b5125ab8400dd2d26afc6a2d0",
+          "md5": "d86f287610e8a3fd13a895530fafbc01"
         }
       ]
     }

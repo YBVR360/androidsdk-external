@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Registration ids of the fixed spatial panels. Video panels take runtime ids instead. -->
+    <item type="id" name="LibraryPanel" />
+    <item type="id" name="ControlsPanel" />
+    <item type="id" name="CaptionPanel" />
+</resources>
