@@ -14,9 +14,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import com.meta.spatial.compose.ComposeViewPanelRegistration
+import com.meta.spatial.core.Vector2
 import com.meta.spatial.toolkit.DpPerMeterDisplayOptions
 import com.meta.spatial.toolkit.PanelRegistration
 import com.meta.spatial.toolkit.PanelStyleOptions
@@ -25,24 +28,26 @@ import com.meta.spatial.toolkit.UIPanelSettings
 import com.ybvr.ybvrquestdemoapp.R
 import com.ybvr.ybvrquestdemoapp.immersive.ImmersiveViewModel
 import com.ybvr.ybvrquestdemoapp.screens.playbackControls.MENU_WIDTH
-import com.ybvr.ybvrquestdemoapp.screens.playbackControls.ModeSwitch
 import com.ybvr.ybvrquestdemoapp.screens.playbackControls.PANEL_WIDTH
 import com.ybvr.ybvrquestdemoapp.screens.playbackControls.PbcIcon
 import com.ybvr.ybvrquestdemoapp.screens.playbackControls.PbcLabelLarge
 import com.ybvr.ybvrquestdemoapp.screens.playbackControls.PbcTokens
+import com.ybvr.ybvrquestdemoapp.screens.playbackControls.ToggleAction
+import com.ybvr.ybvrquestdemoapp.screens.playbackControls.keepControlsAlive
 import com.ybvr.ybvrquestdemoapp.screens.playbackControls.PlaybackToggleRow
 import com.ybvr.ybvrquestdemoapp.screens.playbackControls.PlaybackControlsStack
 import com.ybvr.ybvrquestdemoapp.screens.rememberPlaybackState
 import com.ybvr.ybvrquestdemoapp.screens.toUi
 
 /**
- * The immersive playback controls: the same [PlaybackControlsStack] the 2D player draws over its
- * video, on a spatial panel below it, reading the same [rememberPlaybackState].
+ * The playback controls: the [PlaybackControlsStack] on a spatial panel below the video, reading
+ * [rememberPlaybackState].
  *
  * The panel is sized for the stack at its fullest — the language menu out to the right, the camera
- * map below — with the stack centred in it, so that opening the map or the volume popover grows
- * the stack evenly up and down and the controls stay centred where they were. Nothing is drawn in
- * the rest of the panel; the transparent theme lets passthrough and the video show through.
+ * map below. The stack's top edge is pinned [STACK_TOP_DP] below the panel's, so opening the map or
+ * the volume popover grows it downward only and the toggle row and control panel never move.
+ * Nothing is drawn in the rest of the panel; the transparent theme lets passthrough and the video
+ * show through.
  */
 object ControlsPanel {
 
@@ -56,17 +61,28 @@ object ControlsPanel {
     val HEIGHT_M = HEIGHT_DP / DP_PER_METER
 
     /**
-     * Height of the stack at rest — the toggle row (56dp) above the panel (208dp), 8dp apart. The
-     * stack is centred in the panel, so this is what the host offsets the panel by to put the
-     * resting stack's top edge where it wants it.
+     * Where the stack's top edge sits, below the panel's. Fixed, so the stack only ever grows
+     * downward: toggle row, panel, then the camera map (56 + 8 + 208 + 12 + 198dp) fit below it.
      */
-    val RESTING_STACK_HEIGHT_M = (56f + 8f + 208f) / DP_PER_METER
+    private const val STACK_TOP_DP = 16f
 
-    fun registration(viewModel: ImmersiveViewModel, onViewIn2D: () -> Unit): PanelRegistration =
+    /** [STACK_TOP_DP] in metres: what the host offsets the panel by to put the stack's top edge. */
+    const val STACK_TOP_M = STACK_TOP_DP / DP_PER_METER
+
+    /**
+     * Where on the panel, in dp from its top-left corner, a ray hit at [uv] — the hit's texture
+     * coordinate, which the Spatial SDK maps to panel pixels the same way (top-left origin).
+     */
+    fun pointDp(uv: Vector2): Offset = Offset(uv.x * WIDTH_DP, uv.y * HEIGHT_DP)
+
+    private fun Rect.toDp(density: Float) =
+        Rect(left / density, top / density, right / density, bottom / density)
+
+    fun registration(viewModel: ImmersiveViewModel): PanelRegistration =
         ComposeViewPanelRegistration(
             R.id.ControlsPanel,
             { _, context ->
-                ComposeView(context).apply { setContent { Controls(viewModel, onViewIn2D) } }
+                ComposeView(context).apply { setContent { Controls(viewModel) } }
             },
             {
                 UIPanelSettings(
@@ -81,7 +97,7 @@ object ControlsPanel {
         )
 
     @Composable
-    private fun Controls(viewModel: ImmersiveViewModel, onViewIn2D: () -> Unit) {
+    private fun Controls(viewModel: ImmersiveViewModel) {
         val video = viewModel.nowPlaying
         // Observed whether or not the controls are showing, so they come back up current.
         val state = rememberPlaybackState(viewModel.handle, video, viewModel.usesSignaling)
@@ -98,7 +114,6 @@ object ControlsPanel {
             handle = handle,
             title = video?.name ?: "Video",
             onBack = viewModel::stop,
-            onSwitchMode = onViewIn2D,
             keepAlive = viewModel.controls::keepAlive,
         )
         PlaybackControlsStack(
@@ -106,19 +121,25 @@ object ControlsPanel {
             cameraPins = state.cameraPins,
             multiviewPin = state.multiviewPin,
             mapPosterUrl = state.mapPosterUrl,
-            // Available inside a control room too, as in the 2D player: its Multiview field marks
-            // the room, and its immersive pins are the way back out of it.
+            // Available inside a control room too: its Multiview field marks the room, and its
+            // immersive pins are the way back out of it.
             hasCameraMap = state.hasCameraMap,
-            // Every immersive staging can be re-placed in front of the viewer.
-            showRecenter = true,
-            onRecenter = viewModel::recenter,
-            modeSwitch = ModeSwitch("2D", PbcIcon.Screen, ui.onSwitchMode),
+            cameraMapOpen = viewModel.controls.cameraMapOpen,
+            onCameraMapOpenChange = { viewModel.controls.cameraMapOpen = it },
             onSelectCamera = viewModel::switchToCamera,
             onInteract = viewModel.controls::keepAlive,
-            stackAlignment = Alignment.Center,
-            modifier = Modifier.fillMaxSize(),
-            // The stack's top edge, in dp below the panel's — the immersive captions stay above it.
-            onStackPlaced = { bounds -> viewModel.onControlsStackTop(bounds.top / density) },
+            stackAlignment = Alignment.TopCenter,
+            // The panel holds nothing but the stack, so its whole area is the root to watch.
+            modifier = Modifier
+                .fillMaxSize()
+                .keepControlsAlive(viewModel.controls::keepAlive)
+                .padding(top = STACK_TOP_DP.dp),
+            // In dp on the panel: the captions stay above the stack, and a ray on neither the stack
+            // nor a menu is off the controls.
+            onStackPlaced = { bounds -> viewModel.onControlsStackPlaced(bounds.toDp(density)) },
+            onMenuPlaced = { bounds -> viewModel.onControlsMenuPlaced(bounds?.toDp(density)) },
+            menu = { viewModel.controls.openMenu },
+            onMenuChange = { viewModel.controls.openMenu = it },
         )
     }
 
@@ -140,7 +161,7 @@ object ControlsPanel {
                 if (status != null) {
                     Text(status, style = PbcLabelLarge, color = PbcTokens.TitleOnBackground)
                 }
-                PlaybackToggleRow(modeSwitch = ModeSwitch("Back", PbcIcon.Back, onBack))
+                PlaybackToggleRow(action = ToggleAction("Back", PbcIcon.Back, onBack))
             }
         }
     }

@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkybvr_sdk_docs=self.webpackChunkybvr_sdk_docs||[]).push([[1235],{8552:s=>{s.exports=JSON.parse('{"name":"docusaurus-plugin-content-pages","id":"default"}')}}]);

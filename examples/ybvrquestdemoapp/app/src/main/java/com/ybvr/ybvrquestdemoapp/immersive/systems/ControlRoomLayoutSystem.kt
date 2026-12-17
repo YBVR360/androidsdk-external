@@ -10,8 +10,7 @@ import kotlin.math.ceil
 import kotlin.math.min
 
 /**
- * Lays out a control room's miniscreens — the immersive counterpart of the 2D player's
- * `ControlRoomDrawer`.
+ * Lays out a control room's miniscreens.
  *
  * The layout is the design's (Figma "Meta / Multiview", node 537:11248): the main screen in the
  * middle with the miniscreens in two columns flanking it, each column centred on the main screen's

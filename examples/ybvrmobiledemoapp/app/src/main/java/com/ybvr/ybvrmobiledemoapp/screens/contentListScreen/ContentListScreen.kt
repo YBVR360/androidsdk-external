@@ -5,7 +5,12 @@ import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.util.Log
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.navigation.NavController
@@ -48,17 +53,18 @@ fun ContentListScreen(
     )
 
 
-    when (getDeviceType(LocalConfiguration.current)) {
-        DeviceType.Phone -> activity.requestedOrientation =
-            ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-
-        else -> {
-            activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR
-        }
-    }
+    // Requested as the screen enters (back from the landscape player, say), and black until the
+    // screen has turned, so the library is never drawn in landscape on a phone; see
+    // RequestScreenOrientation and isAwaitingOrientation.
+    val orientation =
+        if (isPhoneForOrientation(LocalConfiguration.current)) ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+        else ActivityInfo.SCREEN_ORIENTATION_SENSOR
+    RequestScreenOrientation(orientation, immediate = true)
     SharedPref.restartValuesFromVideoContentState()
 
-    if (isConfigDownloaded) {
+    if (isAwaitingOrientation(orientation)) {
+        Box(Modifier.fillMaxSize().background(Color.Black))
+    } else if (isConfigDownloaded) {
         val configuration = LocalConfiguration.current
         when (getDeviceType(configuration)) {
             DeviceType.Phone -> {

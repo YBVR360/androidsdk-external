@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step-turn chevron, from Figma node 893:8832 (stroked, so drawn by hand rather than with
+     tools/svg2vd.py, which takes filled paths only). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:pathData="M25,8.33333L13.3333,20L25,31.6667"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.33333"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+</vector>

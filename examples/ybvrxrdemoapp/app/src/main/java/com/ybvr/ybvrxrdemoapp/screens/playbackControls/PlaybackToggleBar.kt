@@ -40,6 +40,8 @@ fun PlaybackToggleBar(
             .height(56.dp)
             .clip(RoundedCornerShape(99.dp))
             .background(PbcTokens.SurfaceContainerLow)
+            // A tap between or around the chips must not hide the controls.
+            .absorbTaps()
             .padding(8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,

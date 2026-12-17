@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkybvr_sdk_docs=self.webpackChunkybvr_sdk_docs||[]).push([[9812],{9776:e=>{e.exports=JSON.parse('{"basePath":"reference","versions":[{"version":"30.1.261201","url":"/reference/30.1.261201/","moduleName":"YBVR Android SDK","packageCount":5}]}')}}]);

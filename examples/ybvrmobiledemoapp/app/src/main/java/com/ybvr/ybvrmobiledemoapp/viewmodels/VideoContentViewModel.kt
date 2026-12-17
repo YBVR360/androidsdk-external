@@ -10,8 +10,8 @@ import com.ybvr.sdk.common.ContentConfig
 import com.ybvr.sdk.common.PlaybackConfig
 import com.ybvr.sdk.common.RendererPipeline
 import com.ybvr.sdk.common.SignalingConfig
-import com.ybvr.sdk.internal.DirectRenderer
 import com.ybvr.sdk.renderer.ControlRoomRenderer
+import com.ybvr.sdk.renderer.DirectRenderer
 import com.ybvr.sdk.renderer.ImmersiveRenderer
 import com.ybvr.ybvrmobiledemoapp.data.Video
 import com.ybvr.ybvrmobiledemoapp.utils.JsonService
@@ -32,7 +32,7 @@ enum class ActiveRenderer { None, Immersive, ControlRoom, Direct }
  * The `VideoContentViewModel` manages the data and logic behind the video content list.
  *
  * SDK initialization ([com.ybvr.sdk.core.YbConfig.initialize]) happens once in
- * [com.ybvr.ybvrmobiledemoapp.YbvrMobileDemoApp] per the SDK usage guide (§3); this ViewModel only
+ * [com.ybvr.ybvrmobiledemoapp.YbvrMobileDemoApp]; this ViewModel only
  * builds the selector list. The list is loaded from the bundled `res/raw/videos.json`, so it is
  * available immediately regardless of the remote configuration download.
  *
@@ -49,13 +49,13 @@ class VideoContentViewModel constructor(
 
     var listOfVideos = mutableListOf<Video>()
 
-    /** The currently selected video and the playback configuration derived from it. */
+    /** The video chosen in the library; the player screen builds its configuration from it. */
     var selectedVideo: Video? = null
-    var playbackConfig: PlaybackConfig? = null
+        private set
 
     /**
-     * The [ImmersiveRenderer] built into [playbackConfig]'s pipeline, or `null` for streams that
-     * open on the flat pass-through path (see [setVideoContent]).
+     * The [ImmersiveRenderer] in the pipeline [buildPlaybackConfig] built last, or `null` for
+     * streams that open on the flat pass-through path.
      *
      * The player screen needs it to reach [ImmersiveRenderer.camera] — the drag, fling and pinch
      * handlers drive the view through that camera. The SDK owns the renderer's
@@ -141,18 +141,26 @@ class VideoContentViewModel constructor(
         }
     }
 
+    /** Records the [video] chosen in the library; [buildPlaybackConfig] opens it. */
+    fun selectVideo(video: Video) {
+        selectedVideo = video
+    }
+
     /**
-     * Records the selected [video] and builds the [PlaybackConfig] the player would use to open
-     * it, using the new `sdk` module's configuration types.
+     * Builds a new [PlaybackConfig] for [selectedVideo], or returns `null` when there is none.
      *
-     * Signaling is only requested for YBVR-hosted manifests: per the SDK usage guide (§4.2),
+     * Call it once per player. Destroying a player releases the renderers in its pipeline, so a
+     * configuration must not be handed to a second player; each call builds new renderers. Not
+     * called at selection time, because a renderer starts its render thread when constructed:
+     * one built for a configuration no player opens would never be released.
+     *
+     * Signaling is only requested for YBVR-hosted manifests:
      * [SignalingConfig.Auto] downloads signaling unconditionally and fails the open on a stream
      * that publishes none, so non-YBVR streams get [SignalingConfig.None].
      *
-     * @param video The [Video] the user selected from the content list.
      */
-    fun setVideoContent(video: Video) {
-        selectedVideo = video
+    fun buildPlaybackConfig(): PlaybackConfig? {
+        val video = selectedVideo ?: return null
         val url = video.url ?: ""
         val signaling =
             if (publishesSignaling(url)) SignalingConfig.Auto else SignalingConfig.None
@@ -165,7 +173,7 @@ class VideoContentViewModel constructor(
         // .bestEntryFor(emptyList()) returns the FIRST registered entry, and a stream opened with
         // SignalingConfig.None reports no geometry at open time. So a no-signaling clip must meet
         // the flat pass-through first — handing it to ImmersiveRenderer would reproject a flat
-        // 16:9 frame onto a sphere. See immersive-renderer-guide.md §5.
+        // 16:9 frame onto a sphere.
         //
         // For signaling streams the order is immersive → control room → direct: ImmersiveRenderer
         // claims every immersive projection (including the CubeMap32 variants DirectRenderer
@@ -188,7 +196,7 @@ class VideoContentViewModel constructor(
         usesSignaling = signaling !== SignalingConfig.None
         isStamped = stamped
         activePipeline = pipeline
-        playbackConfig = PlaybackConfig(
+        return PlaybackConfig(
             ContentConfig(
                 videoUrl = url,
                 isLive = video.isLive ?: false,
@@ -200,9 +208,8 @@ class VideoContentViewModel constructor(
 
     /**
      * Whether [url] is served by a YBVR origin that publishes a signaling `.json` next to the
-     * manifest, and has an extension that [SignalingConfig.Auto] can rewrite. Follows the host
-     * predicate from the SDK usage guide (§4.2): match on host (not a substring of the whole
-     * URL), and require a rewritable extension.
+     * manifest, and has an extension that [SignalingConfig.Auto] can rewrite. Matches on the
+     * host (not a substring of the whole URL) and requires a rewritable extension.
      */
     private fun publishesSignaling(url: String): Boolean {
         val host = runCatching { Uri.parse(url).host }.getOrNull()?.lowercase() ?: return false

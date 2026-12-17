@@ -1,0 +1,10 @@
+<!-- Sourced from Figma node I537:4835;2041:6750 (live indicator), file myrudsDpX6vBjPHJibXHY8 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="21.3939dp"
+    android:height="21.3939dp"
+    android:viewportWidth="21.3939"
+    android:viewportHeight="21.3939">
+    <path
+        android:fillColor="#FF1405"
+        android:pathData="M10.6969,0A10.6969,10.6969 0,1 1,10.6969 21.3938A10.6969,10.6969 0,1 1,10.6969 0Z" />
+</vector>

@@ -15,6 +15,12 @@ val Roboto = FontFamily(
     Font(R.font.robotomedium, FontWeight.Medium)
 
 )
+
+// Montserrat (SIL OFL 1.1), latin subset: only the two weights the video library headings use.
+val Montserrat = FontFamily(
+    Font(R.font.montserrat_semibold, FontWeight.SemiBold),
+    Font(R.font.montserrat_extrabold, FontWeight.ExtraBold),
+)
 val headlineSmall = TextStyle(
     fontFamily = Roboto,
     fontWeight = FontWeight.Bold,

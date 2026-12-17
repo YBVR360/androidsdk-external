@@ -11,9 +11,8 @@ import com.ybvr.ybvrquestdemoapp.immersive.headPoseOrNull
  *  - [onHeadFound] fires once, on the first frame the head is tracked. Nothing can be placed
  *    relative to the viewer before then.
  *  - [onRotation] gets the orientation every frame, which the host forwards to
- *    `YbVideo.UpdateRotation`. That feed is the immersive counterpart of the 2D player's
- *    `ImmersiveTouchController.reportRotation`: it drives viewport-adaptive streaming, and on OTT
- *    streams a camera switch only commits while reports keep arriving.
+ *    `YbVideo.UpdateRotation`. That feed drives viewport-adaptive streaming, and on OTT streams a
+ *    camera switch only commits while reports keep arriving.
  */
 class HeadPoseSystem(
     private val onHeadFound: (Pose) -> Unit,

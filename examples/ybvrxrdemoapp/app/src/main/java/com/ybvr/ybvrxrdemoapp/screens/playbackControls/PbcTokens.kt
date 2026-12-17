@@ -20,4 +20,10 @@ object PbcTokens {
     val SecondaryContainer = Color(0xFF4A4458)      // M3/sys/dark/secondary-container
     val PinFrameBackground = Color(0xFF1E1C22)      // customizable/background/2-low
     val RecordDot = Color(0xFFFF1405)               // live/record indicator on the selected pin
+    /** Live: the LIVE pill's dot at the live edge, and the played timeline of a live stream. */
+    val SemanticLive = RecordDot
+    /** The LIVE pill's dot once playback has fallen behind the live edge. */
+    val SemanticLiveOff = Color(0xFF888888)
+    /** Toasts and notices: darker than the library background and its cards, so they stand out. */
+    val ToastBackground = Color(0xFF0B0A0D)
 }

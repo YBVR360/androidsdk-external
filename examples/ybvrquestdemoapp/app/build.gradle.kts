@@ -15,7 +15,7 @@ android {
         // Horizon OS is Android 14 (API 34), and the Spatial SDK requires it.
         minSdk = 34
         targetSdk = 34
-        versionCode = 1
+        versionCode = 261200
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -65,22 +65,19 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material:material")
-    implementation("androidx.navigation:navigation-compose:2.8.3")
 
-    // SDK runtime deps (sdk-usage-guide.md §2) — same set as ybvrmobiledemoapp.
+    // SDK runtime deps — same set as ybvrmobiledemoapp.
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
-    implementation("androidx.lifecycle:lifecycle-livedata-core:2.3.1")
     implementation("io.coil-kt:coil-compose:2.4.0")
     implementation("com.google.code.gson:gson:2.8.8")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     // The whole ExoPlayer graph arrives transitively through this one coordinate.
-    implementation("com.ybvr:sdk:28.1.261000")
+    implementation("com.ybvr:sdk:30.1.261201")
     implementation("com.google.guava:guava:31.1-android")
-    implementation("androidx.compose.runtime:runtime-livedata")
 
-    // Meta Spatial SDK — the immersive side (ImmersiveActivity). The 2D side needs none of it.
+    // Meta Spatial SDK — the immersive scene (ImmersiveActivity).
     val spatialSdk = "0.13.2"
     implementation("com.meta.spatial:meta-spatial-sdk:$spatialSdk")
     implementation("com.meta.spatial:meta-spatial-sdk-vr:$spatialSdk")

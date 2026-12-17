@@ -1,7 +1,7 @@
 # YBVR Android SDK
 
 360° and multi-camera video playback for Android, distributed as a Maven
-repository. Current version: **28.1.261000**.
+repository. Current version: **30.1.261201**.
 
 ## Adding the SDK to your app
 
@@ -24,7 +24,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.ybvr:sdk:28.1.261000")
+    implementation("com.ybvr:sdk:30.1.261201")
 }
 ```
 
@@ -46,11 +46,17 @@ to copy into `libs/` and no versions for you to keep in sync by hand.
 | Path | |
 |---|---|
 | `maven/` | The Maven repository: AARs and POMs |
-| `docs/` | API reference (open `docs/index.html`) |
+| `docs/` | The documentation site, for reading offline (see below) |
 | `examples/ybvrxrdemoapp/` | Runnable Android XR sample consuming `maven/` |
 | `examples/ybvrmobiledemoapp/` | Runnable phone/tablet sample consuming `maven/` |
 | `examples/ybvrquestdemoapp/` | Runnable Meta Quest sample (2D window + immersive) consuming `maven/` |
 | `MANIFEST.txt` | Versions, build date, SHA-256 of every artifact |
+
+## Documentation
+
+Guides and the API reference: **https://ybvr360.github.io/androidsdk-external/**
+
+The same site is in `docs/` for reading offline. Open `docs/index.html` in a browser: no server or install needed.
 
 ## Running the examples
 

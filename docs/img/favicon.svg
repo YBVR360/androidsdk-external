@@ -1,0 +1,11 @@
+<!--
+  The "Y" from the YBVR wordmark on the brand's Dark Blue ground.
+  The viewBox is centred on the glyph's bounding box so the mark stays optically
+  centred at favicon sizes.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3.95 1.83 41 41" width="41" height="41">
+  <rect x="-3.95" y="1.83" width="41" height="41" rx="9" fill="#080741"/>
+  <path
+    d="M33.1075 10.6526L18.7104 26.9628V34H14.3604V26.9628L0 10.6526H5.49529L10.6198 16.4895L16.5519 23.4937L22.4877 16.4895L27.5792 10.6526H33.1075Z"
+    fill="#30D1FF"/>
+</svg>

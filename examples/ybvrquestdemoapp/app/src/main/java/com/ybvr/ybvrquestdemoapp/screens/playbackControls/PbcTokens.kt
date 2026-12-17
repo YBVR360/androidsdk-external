@@ -94,6 +94,8 @@ object PbcTokens {
     val SecondaryContainer = PrimaryActive
     val PinFrameBackground = BackgroundLvl1
     val RecordDot = SemanticLive
+    /** Toasts and notices: darker than the library background and its cards, so they stand out. */
+    val ToastBackground = Color(0xFF0B0A0D)
 }
 
 /**

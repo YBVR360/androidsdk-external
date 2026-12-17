@@ -10,8 +10,8 @@ import com.ybvr.sdk.common.ContentConfig
 import com.ybvr.sdk.common.PlaybackConfig
 import com.ybvr.sdk.common.RendererPipeline
 import com.ybvr.sdk.common.SignalingConfig
-import com.ybvr.sdk.internal.DirectRenderer
 import com.ybvr.sdk.renderer.ControlRoomRenderer
+import com.ybvr.sdk.renderer.DirectRenderer
 import com.ybvr.ybvrxrdemoapp.data.Video
 import com.ybvr.ybvrxrdemoapp.utils.JsonService
 import com.ybvr.ybvrxrdemoapp.utils.SharedPref
@@ -20,7 +20,7 @@ import com.ybvr.ybvrxrdemoapp.utils.SharedPref
  * The `VideoContentViewModel` manages the data and logic behind the video content list.
  *
  * SDK initialization ([com.ybvr.sdk.core.YbConfig.initialize]) happens once in
- * [com.ybvr.ybvrxrdemoapp.YbvrXrDemoApp] per the SDK usage guide (§3); this ViewModel only
+ * [com.ybvr.ybvrxrdemoapp.YbvrXrDemoApp]; this ViewModel only
  * builds the selector list. The list is loaded from the bundled `res/raw/videos.json`, so it is
  * available immediately regardless of the remote configuration download.
  *
@@ -37,9 +37,28 @@ class VideoContentViewModel constructor(
 
     var listOfVideos = mutableListOf<Video>()
 
-    /** The currently selected video and the playback configuration derived from it. */
+    /** The currently selected video. The player builds its configuration from it. */
     var selectedVideo: Video? = null
-    var playbackConfig: PlaybackConfig? = null
+
+    /**
+     * Whether the selected stream was opened with signaling.
+     *
+     * Decides where the player screen sources audio and subtitle tracks from: a signalled stream's
+     * tracks are a declaration by the content author, so only those are offered, and falling back to
+     * whatever the manifest happens to contain would present tracks the author did not publish. Only
+     * a stream with no signaling at all uses the manifest as its source.
+     */
+    var usesSignaling: Boolean = false
+        private set
+
+    /**
+     * Whether the selected stream's frames carry YBVR stamp pixels.
+     *
+     * The stamp is a border of data pixels baked into every frame. The flat surfaces show the
+     * decoded frame as it is, so the player screen crops the band off them when this is true.
+     */
+    var isStamped: Boolean = false
+        private set
 
     private var hasInitialized = false
 
@@ -74,26 +93,38 @@ class VideoContentViewModel constructor(
     }
 
     /**
-     * Records the selected [video] and builds the [PlaybackConfig] the player would use to open
-     * it, using the new `sdk` module's configuration types.
-     *
-     * Signaling is only requested for YBVR-hosted manifests: per the SDK usage guide (§4.2),
-     * [SignalingConfig.Auto] downloads signaling unconditionally and fails the open on a stream
-     * that publishes none, so non-YBVR streams get [SignalingConfig.None].
+     * Records the selected [video]. The player builds its [PlaybackConfig] from it with
+     * [buildPlaybackConfig].
      *
      * @param video The [Video] the user selected from the content list.
      */
     fun setVideoContent(video: Video) {
         selectedVideo = video
-        val url = video.url ?: ""
-        val signaling =
-            if (publishesSignaling(url)) SignalingConfig.Auto else SignalingConfig.None
-        playbackConfig = PlaybackConfig(
+        usesSignaling = publishesSignaling(video.url ?: "")
+        isStamped = carriesStamp(video)
+    }
+
+    /**
+     * Builds a new [PlaybackConfig] for [selectedVideo], or returns `null` when there is none.
+     *
+     * Call it once per player. Destroying a player releases the renderers in its pipeline, so a
+     * configuration must not be handed to a second player — the player screen rebuilt after an
+     * activity recreation, say, would get dead renderers (APP-11 on mobile). Each call builds new
+     * ones. Not called at selection time, because a renderer starts its render thread when
+     * constructed: one built for a configuration no player opens would never be released.
+     *
+     * Signaling is only requested for YBVR-hosted manifests:
+     * [SignalingConfig.Auto] downloads signaling unconditionally and fails the open on a stream
+     * that publishes none, so non-YBVR streams get [SignalingConfig.None].
+     */
+    fun buildPlaybackConfig(): PlaybackConfig? {
+        val video = selectedVideo ?: return null
+        return PlaybackConfig(
             ContentConfig(
-                videoUrl = url,
+                videoUrl = video.url ?: "",
                 isLive = video.isLive ?: false,
             ),
-            signaling,
+            if (usesSignaling) SignalingConfig.Auto else SignalingConfig.None,
             // Renderer pipeline. DirectRenderer is registered FIRST so it is the default for
             // streams whose geometry isn't known at open time (e.g. ns_flat_mono clips carry no
             // signaling → empty geometry → bestEntryFor returns the first renderer). It claims
@@ -109,10 +140,19 @@ class VideoContentViewModel constructor(
     }
 
     /**
+     * Whether [video]'s frames carry the YBVR stamp — the rule behind [isStamped].
+     *
+     * The mobile and Quest catalogues tag stamped streams `"stamped"`; this one still uses the
+     * signaling version, and the legacy sdksupport rule (VideoContent.isStamped()) treats v2 as
+     * stamped. V4 streams are stamped too. `ns_flat_mono` ("no signaling") is not.
+     */
+    private fun carriesStamp(video: Video): Boolean =
+        video.signalingVersion?.lowercase() in STAMPED_SIGNALING_VERSIONS
+
+    /**
      * Whether [url] is served by a YBVR origin that publishes a signaling `.json` next to the
-     * manifest, and has an extension that [SignalingConfig.Auto] can rewrite. Follows the host
-     * predicate from the SDK usage guide (§4.2): match on host (not a substring of the whole
-     * URL), and require a rewritable extension.
+     * manifest, and has an extension that [SignalingConfig.Auto] can rewrite. Matches on the
+     * host (not a substring of the whole URL) and requires a rewritable extension.
      */
     private fun publishesSignaling(url: String): Boolean {
         val host = runCatching { Uri.parse(url).host }.getOrNull()?.lowercase() ?: return false
@@ -125,5 +165,8 @@ class VideoContentViewModel constructor(
     companion object {
         /** Origins that publish a signaling `.json` next to the manifest. */
         private val SIGNALING_HOSTS = setOf("ybvr.com")
+
+        /** Catalogue `signalingVersion` values whose frames carry the stamp, lowercased. */
+        private val STAMPED_SIGNALING_VERSIONS = setOf("stamped", "v2", "v4")
     }
 }

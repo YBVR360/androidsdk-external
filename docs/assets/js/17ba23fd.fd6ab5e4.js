@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkybvr_sdk_docs=self.webpackChunkybvr_sdk_docs||[]).push([[2415],{6444:s=>{s.exports=JSON.parse('{"id":"com.ybvr.sdk.util","name":"com.ybvr.sdk.util","classlikes":[{"id":"com.ybvr.sdk.util/YBVRBuildInfo","name":"YBVRBuildInfo","kind":"object"}],"description":"Build metadata (YBVRBuildInfo)."}')}}]);

@@ -1,0 +1,23 @@
+<!-- Sourced from Figma node I537:4913;2054:6789 (Video Library scroll gradient), file myrudsDpX6vBjPHJibXHY8 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="1120dp"
+    android:height="65dp"
+    android:viewportWidth="1120"
+    android:viewportHeight="65">
+    <path
+        android:fillAlpha="0.8"
+        android:pathData="M0,0H1101.66C1111.79,0 1120,8.21023 1120,18.3381L1120,46.6617C1120,56.7896 1111.79,65 1101.66,65H0.000325798L0,0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="560"
+                android:startY="0"
+                android:endX="560"
+                android:endY="88.3594">
+                <item android:offset="0" android:color="#00000000" />
+                <item android:offset="1" android:color="#FF000000" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

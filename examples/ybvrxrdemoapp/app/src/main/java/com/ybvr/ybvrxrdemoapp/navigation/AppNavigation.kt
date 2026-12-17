@@ -1,6 +1,8 @@
 package com.ybvr.ybvrxrdemoapp.navigation
 
 import android.content.Context
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -28,9 +30,20 @@ fun AppNavigation(context: Context): NavController {
     val navController = rememberNavController()
 
     /**
-     * Composable components of all the screens of the application
+     * Composable components of all the screens of the application.
+     *
+     * No cross-fade between screens. During one, the screen being left stays composed: the player's
+     * spatial panels linger beside the library, and its popups (the track menus off XR) do not fade
+     * with it, so they sat fully drawn over the library until it was gone.
      */
-    NavHost(navController = navController, startDestination = AppScreens.ContentListScreen.route) {
+    NavHost(
+        navController = navController,
+        startDestination = AppScreens.ContentListScreen.route,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None },
+    ) {
 
         composable(route = AppScreens.ContentListScreen.route) {
             ContentListScreen(navController, context, videoContentViewModel)

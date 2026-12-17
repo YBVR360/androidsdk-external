@@ -65,8 +65,7 @@ fun PlayerTopBar(
                     .clickable(onClick = onBack),
                 contentAlignment = Alignment.Center,
             ) {
-                // Drawn larger than the 24dp icon default so it reads at arm's length; the 64dp
-                // box remains the tap target.
+                // The 24dp glyph in a 40dp tap target, as the design's icon button (UX-M5).
                 Icon(
                     painter = painterResource(id = R.drawable.ic_back),
                     contentDescription = "Back",
@@ -100,11 +99,11 @@ fun PlayerTopBar(
 // ── Layout constants ──────────────────────────────────────────────────────────
 
 private val SCRIM_HEIGHT = 168.dp
-private val CONTENT_INSET = 28.dp
+private val CONTENT_INSET = 16.dp
 private val CONTENT_GAP = 8.dp
-private val BACK_SIZE = 64.dp
-private val BACK_GLYPH = 32.dp
-private val TEXT_GAP = 6.dp
+private val BACK_SIZE = 40.dp
+private val BACK_GLYPH = 24.dp
+private val TEXT_GAP = 4.dp
 
 @Preview(name = "Top bar", showBackground = true, backgroundColor = 0xFF4A3B33, widthDp = 1024, heightDp = 200)
 @Composable

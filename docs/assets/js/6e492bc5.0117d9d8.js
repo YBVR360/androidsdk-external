@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkybvr_sdk_docs=self.webpackChunkybvr_sdk_docs||[]).push([[3333],{2763:s=>{s.exports=JSON.parse('{"name":"ybvr-api-docs","id":"default"}')}}]);

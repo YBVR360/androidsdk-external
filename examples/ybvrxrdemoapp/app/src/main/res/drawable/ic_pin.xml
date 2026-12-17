@@ -1,0 +1,11 @@
+<!-- Sourced from Figma node I696:8897;2028:3299 (active-miniscreen pin), file myrudsDpX6vBjPHJibXHY8 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M16,10V5H17C17.55,5 18,4.55 18,4C18,3.45 17.55,3 17,3H7C6.45,3 6,3.45 6,4C6,4.55 6.45,5 7,5H8V10C8,11.66 6.66,13 5,13V15H10.97V22L11.97,23L12.97,22V15H19V13C17.34,13 16,11.66 16,10Z" />
+</vector>

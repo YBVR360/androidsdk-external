@@ -4,7 +4,7 @@ Setup guide for the Android phone/tablet sample app that exercises the new `com.
 
 For the Android XR equivalent see [`../ybvrxrdemoapp/GETTING_STARTED.md`](../ybvrxrdemoapp/GETTING_STARTED.md). The two samples share their structure, theme and content list; they differ in how pixels reach the screen — XR draws into a spatial surface, mobile reprojects through the SDK's `ImmersiveRenderer`.
 
-For Meta Quest see [`../ybvrquestdemoapp/GETTING_STARTED.md`](../ybvrquestdemoapp/GETTING_STARTED.md): this sample in a Horizon OS window, plus an immersive Meta Spatial SDK presentation of the same player.
+For Meta Quest see [`../ybvrquestdemoapp/GETTING_STARTED.md`](../ybvrquestdemoapp/GETTING_STARTED.md): the same player as an immersive Meta Spatial SDK scene.
 
 ## 1. Toolchain
 
@@ -22,6 +22,7 @@ Gradle, AGP and Kotlin are pinned in the build files and provisioned on sync —
 ## 2. Android SDK components (SDK Manager)
 
 - **SDK Platform 36**
+- **SDK Platform 30**, **NDK 27.0.12077973** and **CMake 3.22.1**, for the `exoplayer2` build (tick *Show Package Details* in *SDK Tools* to pick versions)
 
 ## 3. Get the code
 
@@ -29,7 +30,7 @@ Gradle, AGP and Kotlin are pinned in the build files and provisioned on sync —
 git clone --recurse-submodules git@github.com:YBVR360/androidsdk.git
 ```
 
-Open the **`androidsdk/YBVRAndroidSDK`** folder (the Gradle root) and let the sync finish. The ExoPlayer decode engine ships as prebuilt AARs in `ybvrdemoapp/libs/`, so you don't build the submodule.
+Open the **`androidsdk/YBVRAndroidSDK`** folder (the Gradle root) and let the sync finish. The ExoPlayer decode engine is the `exoplayer2` submodule, which Gradle builds automatically as an included build, so there is nothing to publish first.
 
 ## 4. Run
 
@@ -51,15 +52,7 @@ The app opens to the video list; pick a clip to enter the player. The sample str
 
 **Content list** — a titled grid of cards, parsed from the bundled `res/raw/videos.json`, so it renders without a network round-trip or a working remote config. Replace that file with your own catalogue. One column on a phone, two on a tablet.
 
-Each card shows the title, a **LIVE NOW** badge when `isLive` is set, and a tag describing how the content is presented. That tag comes from `contentType`, which the catalogue states because the real projection is not known until signaling resolves — by which point the viewer has already chosen:
-
-| `contentType` | Tag |
-|---|---|
-| `"immersive"` | Immersive |
-| `"single-view"` | Single-View |
-| `"multiview"` | Multiview |
-
-An absent or unrecognised value simply omits the tag.
+Each card shows the title, and a **LIVE NOW** badge when `isLive` is set.
 
 **Player** — a full-screen `YbVideoView` with the playback controls overlaid. The player locks to landscape on phones.
 
@@ -110,8 +103,11 @@ The bundled list covers the projections the SDK handles, so you can see each ren
 | Laver Cup CR v1 | Control room v1 — drawer + crop slots |
 | BMX dirt HighLights CROOM ONLY | Control room |
 | NASCAR Xfinity Series Championship in 40 | Multicamera + camera map |
+| CRv2 | Control room v2, four cameras |
 | NASCAR Cup Series Behind the Scenes | Equidome |
+| 180x1, 180x2 | 180° equidome, and the ±90° limit on looking around |
 | UFC Flyweight Bout | Multicamera |
+| Multi Audio & Subtitles | Two flat cameras with different languages — the menus follow the camera |
 | Basketball CM32 | CubeMap32 — the projection `DirectRenderer` renders *wrong* rather than blank |
 | BBB flat NS | Plain DASH, no signaling — the flat pass-through path |
 
@@ -136,8 +132,8 @@ All bundled clips are on-demand, so none of them exercise the live controls desc
 
 - **"requires Java 17" / AGP won't start** → set *Gradle JDK* to the embedded JBR (step 1), or export `JAVA_HOME` for terminal builds (step 4).
 - **A 360° clip plays as a flat rectangle** → the pipeline fell through to `DirectRenderer`. Check that the stream's signaling resolved and that `ImmersiveRenderer` is registered ahead of it.
-- **A cube-map clip looks scrambled** → check the `stamped` flag. The sample derives it from `signalingVersion == "v2"`; a wrong value produces a wrong image, not a blank one.
+- **A cube-map clip looks scrambled** → check the `stamped` flag. The sample derives it from `signalingVersion == "stamped"`; a wrong value produces a wrong image, not a blank one.
 - **Rendering freezes after backgrounding** → the output surface was not parked. `VideoPlayerScreen` calls `setOutputSurfaceEnabled(false)` on `ON_PAUSE`; if you lift the player code, take that with it.
 - **`NoClassDefFoundError` on opening any video** → a third-party dependency of the ExoPlayer AARs is missing. They are consumed as bare `files(...)` with no POM, so nothing declares them transitively and the failure appears only at runtime. `com.google.guava:guava` is the known case; compare `build.gradle.kts` against `ybvrkotlindemoapp`'s.
 - **Slow cold start** → expected in a debug build: ~3.3s on a 2018-era phone, of which ~1.5s is class loading for a 25MB, 22-dex APK. SDK initialisation is only ~100ms of it. Build a release variant before treating this as a problem.
-- **A camera switch reverts after ~10s** → `UpdateRotation` is not being fed. On OTT streams the switch only commits once the viewport reporter closes; `ImmersiveTouchController` drives that.
+- **A camera switch reverts after ~5s** → `UpdateRotation` is not being fed. On OTT streams the switch only commits once the viewport reporter closes; `ImmersiveTouchController` drives that.

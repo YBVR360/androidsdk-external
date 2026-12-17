@@ -3,6 +3,10 @@ package com.ybvr.ybvrquestdemoapp.screens.playbackControls
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -15,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -197,6 +203,9 @@ private fun Caption(text: String, x: Float, width: Float) {
  * Both states share one drawable — the exported marker is a single even-odd ring, so selection is
  * a tint change rather than a second asset. A selected camera pin also swaps its glyph for the
  * live variant, which carries its own red record dot and so must not be tinted.
+ *
+ * Hover and press lay the design's white 12% / 32% state overlays on the marker itself, as the
+ * Figma `Camera PIN` states do, rather than [pbcClickable]'s circle over the whole pin (UX-Q2).
  */
 @Composable
 private fun CameraPin(
@@ -206,10 +215,13 @@ private fun CameraPin(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactions = remember { MutableInteractionSource() }
+    val hovered by interactions.collectIsHoveredAsState()
+    val pressed by interactions.collectIsPressedAsState()
     Box(
         modifier = modifier
             .size(width = PIN_W.dp, height = PIN_H.dp)
-            .pbcClickable(shape = CircleShape, onClick = onClick),
+            .clickable(interactionSource = interactions, indication = null, onClick = onClick),
     ) {
         Icon(
             painter = painterResource(id = R.drawable.ic_camera_pin),
@@ -217,6 +229,19 @@ private fun CameraPin(
             tint = if (selected) PbcTokens.PrimaryActive else PbcTokens.BackgroundLvl3,
             modifier = Modifier.fillMaxSize(),
         )
+        val overlay = when {
+            pressed -> PbcTokens.StatePressed
+            hovered -> PbcTokens.StateHover
+            else -> null
+        }
+        if (overlay != null) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_camera_pin),
+                contentDescription = null,
+                tint = overlay,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         Box(
             modifier = Modifier
                 .offset(x = WELL_INSET.dp, y = WELL_INSET.dp)

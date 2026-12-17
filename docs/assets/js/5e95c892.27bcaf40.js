@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkybvr_sdk_docs=self.webpackChunkybvr_sdk_docs||[]).push([[9647],{7121:(s,e,r)=>{r.r(e),r.d(e,{default:()=>k});r(6540);var c=r(4164),d=r(5500),u=r(7559),a=r(2831),n=r(5712),t=r(4848);function k(s){return(0,t.jsx)(d.e3,{className:(0,c.A)(u.G.wrapper.docsPages),children:(0,t.jsx)(n.A,{children:(0,a.v)(s.route.routes)})})}}}]);

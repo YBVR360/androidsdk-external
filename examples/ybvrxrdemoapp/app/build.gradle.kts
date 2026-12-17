@@ -11,7 +11,7 @@ android {
         applicationId = "com.ybvr.ybvrxrdemoapp"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
+        versionCode = 261200
         versionName = "1.0"
         multiDexEnabled = true
 
@@ -69,12 +69,12 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.3")
 
     // Jetpack XR (Compose for XR + SceneCore + ARCore head pose). Versions per
-    // sdk-usage-android-xr.md §2 — Compose XR is still alpha; pin and re-check on upgrade.
+    // Compose XR is still alpha; pin and re-check on upgrade.
     implementation("androidx.xr.compose:compose:1.0.0-alpha16")
     implementation("androidx.xr.scenecore:scenecore:1.0.0-beta01")
     implementation("androidx.xr.arcore:arcore:1.0.0-beta01")
     implementation("androidx.xr.runtime:runtime:1.0.0-beta01")
-    // SDK runtime deps (sdk-usage-guide.md §2): the SDK is compiled against these versions.
+    // SDK runtime deps: the SDK is compiled against these versions.
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
     implementation("androidx.lifecycle:lifecycle-livedata-core:2.3.1")
@@ -85,7 +85,7 @@ dependencies {
     implementation("com.google.guava:guava:31.1-android")
     implementation("com.google.ar.sceneform:sceneform-base:1.17.1")
     // The whole ExoPlayer graph arrives transitively through this one coordinate.
-    implementation("com.ybvr:sdk:28.1.261000")
+    implementation("com.ybvr:sdk:30.1.261201")
     implementation("androidx.compose.runtime:runtime-livedata")
     implementation("androidx.multidex:multidex:2.0.1")
 

@@ -23,21 +23,20 @@ import androidx.compose.ui.unit.dp
 import com.ybvr.ybvrquestdemoapp.data.Video
 import com.ybvr.ybvrquestdemoapp.screens.playbackControls.PbcHeadlineLarge
 import com.ybvr.ybvrquestdemoapp.screens.playbackControls.PbcHeadlineSmallEmphasized
-import com.ybvr.ybvrquestdemoapp.screens.playbackControls.PbcIcon
-import com.ybvr.ybvrquestdemoapp.screens.playbackControls.PbcIconImage
 import com.ybvr.ybvrquestdemoapp.screens.playbackControls.PbcTokens
 import com.ybvr.ybvrquestdemoapp.screens.playbackControls.pbcClickable
 
 /**
- * How a piece of content is presented, shown as a tag on its card.
+ * How a piece of content is presented. The library reads it to open an immersive title in the
+ * immersive scene; the cards no longer show it as a tag (library tags dropped, UX-M12).
  *
- * Parsed from [Video.contentType]; an unrecognised or absent value yields `null` and the card
- * simply carries no tag, rather than guessing.
+ * Parsed from [Video.contentType]; an unrecognised or absent value yields `null` rather than a
+ * guess.
  */
-enum class ContentType(val label: String, val icon: PbcIcon) {
-    Immersive("Immersive", PbcIcon.Immersive),
-    SingleView("Single-View", PbcIcon.Screen),
-    Multiview("Multiview", PbcIcon.Multiview);
+enum class ContentType {
+    Immersive,
+    SingleView,
+    Multiview;
 
     companion object {
         fun from(raw: String?): ContentType? = when (raw?.lowercase()?.replace("_", "-")) {
@@ -51,11 +50,11 @@ enum class ContentType(val label: String, val icon: PbcIcon) {
 
 /**
  * One entry in the content selector (Figma `Video Card`, Meta Quest section): an optional LIVE NOW
- * badge and the title at the top, and a tag saying how the content is presented at the bottom.
+ * badge and the title. Library tags were dropped (UX-M12), so the card is the design's tagless
+ * 220dp variant.
  *
- * At the design's own scale — a 32sp title and 24sp tag on a 272dp card — because on Quest both
- * the 2D window and the spatial panel are read from arm's length, which is what the design was
- * drawn for. (ybvrmobiledemoapp steps the type down to fit a portrait phone.)
+ * At the design's own scale — a 32sp title on a 220dp card — because on Quest the spatial panel
+ * is read from arm's length, which is what the design was drawn for. (ybvrmobiledemoapp steps the type down to fit a portrait phone.)
  */
 @Composable
 fun VideoCard(
@@ -63,7 +62,6 @@ fun VideoCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val contentType = ContentType.from(video.contentType)
     val isLive = video.isLive == true
     val shape = RoundedCornerShape(CARD_RADIUS)
     Column(
@@ -79,22 +77,17 @@ fun VideoCard(
                 top = CARD_PADDING_V,
                 bottom = CARD_PADDING_V,
             ),
-        verticalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(SECTION_GAP)) {
-            if (isLive) LiveNowBadge()
-            Text(
-                text = video.name.orEmpty(),
-                style = PbcHeadlineLarge,
-                color = PbcTokens.TitleOnBackground,
-                // The badge takes a line's worth of room, so a live card's title gets one fewer.
-                maxLines = if (isLive) 2 else 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (contentType != null) {
-            ContentTag(contentType)
-        }
+        if (isLive) LiveNowBadge()
+        Text(
+            text = video.name.orEmpty(),
+            style = PbcHeadlineLarge,
+            color = PbcTokens.TitleOnBackground,
+            // The badge takes a line's worth of room, so a live card's title gets one fewer.
+            maxLines = if (isLive) 2 else 3,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -106,7 +99,7 @@ fun VideoCard(
 private fun LiveNowBadge() {
     Row(
         modifier = Modifier
-            .height(TAG_HEIGHT)
+            .height(BADGE_HEIGHT)
             .clip(RoundedCornerShape(BADGE_RADIUS))
             .background(PbcTokens.PrimaryIcons)
             .padding(horizontal = BADGE_PADDING_H),
@@ -127,49 +120,22 @@ private fun LiveNowBadge() {
     }
 }
 
-/** The presentation tag: a rounded Lvl 3 chip with the content type's glyph and label. */
-@Composable
-private fun ContentTag(type: ContentType) {
-    Row(
-        modifier = Modifier
-            .height(TAG_HEIGHT)
-            .clip(RoundedCornerShape(TAG_RADIUS))
-            .background(PbcTokens.BackgroundLvl3)
-            .padding(horizontal = TAG_PADDING_H, vertical = TAG_PADDING_V),
-        horizontalArrangement = Arrangement.spacedBy(TAG_GAP),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PbcIconImage(
-            icon = type.icon,
-            tint = PbcTokens.TitleOnBackground,
-            modifier = Modifier.size(TAG_ICON),
-        )
-        Text(type.label, style = PbcHeadlineSmallEmphasized, color = PbcTokens.TitleOnBackground)
-    }
-}
-
 // ── Layout constants (Figma Video Card, Meta Quest) ───────────────────────────
 
 /** Natural card width in the design; the library grid is laid out from it. */
 val CARD_WIDTH = 512.dp
-private val CARD_HEIGHT = 272.dp
+private val CARD_HEIGHT = 220.dp
 private val CARD_RADIUS = 24.dp
 private val CARD_PADDING_START = 24.dp
 private val CARD_PADDING_END = 16.dp
 private val CARD_PADDING_V = 24.dp
 private val SECTION_GAP = 24.dp
 
-private val TAG_HEIGHT = 48.dp
+private val BADGE_HEIGHT = 48.dp
 private val BADGE_RADIUS = 8.dp
 private val BADGE_PADDING_H = 15.28.dp
 private val BADGE_GAP = 9.17.dp
 private val BADGE_DOT = 21.39.dp
-
-private val TAG_RADIUS = 12.dp
-private val TAG_PADDING_H = 12.dp
-private val TAG_PADDING_V = 8.dp
-private val TAG_GAP = 8.dp
-private val TAG_ICON = 33.11.dp
 
 @Preview(name = "Video card — live immersive", showBackground = true, backgroundColor = 0xFF222222)
 @Composable

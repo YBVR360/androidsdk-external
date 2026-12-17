@@ -1,6 +1,8 @@
 package com.ybvr.ybvrmobiledemoapp.navigation
 
 import android.content.Context
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -30,7 +32,14 @@ fun AppNavigation(context: Context): NavController {
     /**
      * Composable components of all the screens of the application
      */
-    NavHost(navController = navController, startDestination = AppScreens.ContentListScreen.route) {
+    // No crossfade: the library <-> player switch rotates the screen, and a fade drew the leaving
+    // screen in the new orientation and the arriving one in the old.
+    NavHost(
+        navController = navController,
+        startDestination = AppScreens.ContentListScreen.route,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+    ) {
 
         composable(route = AppScreens.ContentListScreen.route) {
             ContentListScreen(navController, context, videoContentViewModel)

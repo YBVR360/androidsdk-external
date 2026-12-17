@@ -6,20 +6,21 @@ import com.meta.spatial.core.Query
 import com.meta.spatial.core.SystemBase
 import com.meta.spatial.core.Vector3
 import com.meta.spatial.runtime.ButtonBits
+import com.meta.spatial.runtime.HitInfo
 import com.meta.spatial.toolkit.Controller
 import com.meta.spatial.toolkit.Transform
 
 /**
  * Turns controller input into the few events the immersive player reacts to.
  *
- * The immersive counterpart of the 2D player's tap-to-toggle: there is no video view to tap, so
- * the buttons and the pointer ray stand in for it. Ported from PremiumMediaSample's
+ * There is no video view to tap to toggle the controls, so the buttons and the pointer ray stand
+ * in for it. Ported from PremiumMediaSample's
  * `ControlPanelVisibilitySystem` and `PointerInfoSystem`, reduced to events — the host decides what
  * they mean.
  *
  * - [onClick] — a trigger (or A / X / Y) press. `onControls` says whether a ray was on part of the
- *   controls at the time — the controls panel, or a control-room miniscreen, which is a button of
- *   its own — so the host can tell a press *on* the controls from one elsewhere.
+ *   controls at the time — what the controls panel draws, or a control-room miniscreen, which is a
+ *   button of its own — so the host can tell a press *on* the controls from one elsewhere.
  * - [onPointingAtControls] — every frame a ray is on the controls, so they stay up while being
  *   aimed at even without a press.
  * - [onBackShort] / [onBackLong] — B released before / held past [LONG_PRESS_MS].
@@ -29,8 +30,8 @@ import com.meta.spatial.toolkit.Transform
  * video panel is under the ray most of the time.
  */
 class ControllerInputSystem(
-    /** Whether an entity the ray hits is part of the controls. */
-    private val isControl: (Entity) -> Boolean,
+    /** Whether a ray hit is on part of the controls — where on an entity, not just which one. */
+    private val isControl: (HitInfo) -> Boolean,
     private val onClick: (onControls: Boolean) -> Unit,
     private val onPointingAtControls: () -> Unit,
     private val onBackShort: () -> Unit,
@@ -79,11 +80,11 @@ class ControllerInputSystem(
         }
     }
 
-    /** The entity [controller]'s pointer ray first hits, out to [RAY_LENGTH_M], if any. */
-    private fun rayHit(controller: Entity): Entity? {
+    /** What [controller]'s pointer ray first hits, out to [RAY_LENGTH_M], if anything. */
+    private fun rayHit(controller: Entity): HitInfo? {
         val pose = controller.getComponent<Transform>().transform
         val end = pose * Vector3(0f, 0f, RAY_LENGTH_M)
-        return getScene().lineSegmentIntersect(pose.t, end)?.entity
+        return getScene().lineSegmentIntersect(pose.t, end)
     }
 
     private companion object {

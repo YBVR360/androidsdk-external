@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the source SVG artwork; do not hand-edit.
+     Regenerate with tools/svg2vd.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M6.02009 3C5.4646 3.00002 4.98938 3.19624 4.5938 3.58789C4.19822 3.97955 4 4.45002 4 5V19C4 19.55 4.19822 20.0204 4.5938 20.4121C4.98938 20.8038 5.4646 21 6.02009 21H10.0603V3H6.02009Z"
+        android:fillColor="#FFFFFFFF"/>
+    <path
+        android:pathData="M13.9693 3.95898C13.6589 3.62042 13.0904 3.83771 13.0904 4.29492V19.665C13.0908 20.1269 13.6696 20.3413 13.9762 19.9932L20.8759 12.1494C21.044 11.9582 21.041 11.673 20.869 11.4854L13.9693 3.95898Z"
+        android:fillColor="#FFFFFFFF"/>
+</vector>

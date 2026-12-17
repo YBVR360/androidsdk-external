@@ -4,6 +4,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -134,9 +139,8 @@ fun CameraMapPopup(
             MapPin(
                 selected = pin.selected,
                 label = pin.label,
-                modifier = Modifier
-                    .offset(x = ox.dp, y = oy.dp)
-                    .clickable { onSelect(pin.id) },
+                onClick = { onSelect(pin.id) },
+                modifier = Modifier.offset(x = ox.dp, y = oy.dp),
             )
         }
     }
@@ -145,22 +149,39 @@ fun CameraMapPopup(
 /**
  * A single camera pin. Shows either an [label] (e.g. "AUTO") or a camera glyph; the selected pin
  * is highlighted in the primary color and carries a live/record dot.
+ *
+ * Hover and press tint the teardrop marker itself, as the mobile and Quest pins do. The default
+ * ripple would fill the pin's whole rectangular box instead, showing a square around the pin.
  */
 @Composable
 private fun MapPin(
     selected: Boolean,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
     label: String? = null,
 ) {
     val markerColor = if (selected) PbcTokens.Primary else PbcTokens.SecondaryContainer
-    Box(modifier = modifier.size(width = PIN_W.dp, height = PIN_H.dp)) {
-        // Teardrop marker.
+    val interactions = remember { MutableInteractionSource() }
+    val hovered by interactions.collectIsHoveredAsState()
+    val pressed by interactions.collectIsPressedAsState()
+    val stateAlpha = when {
+        pressed -> PRESSED_ALPHA
+        hovered -> HOVER_ALPHA
+        else -> 0f
+    }
+    Box(
+        modifier = modifier
+            .size(width = PIN_W.dp, height = PIN_H.dp)
+            .clickable(interactionSource = interactions, indication = null, onClick = onClick),
+    ) {
+        // Teardrop marker, with the hover / press layer clipped to the same shape.
         Box(
             Modifier
                 .align(Alignment.TopCenter)
                 .size(PIN_HEAD.dp)
                 .clip(PinShape)
                 .background(markerColor)
+                .background(PbcTokens.OnSurface.copy(alpha = stateAlpha))
         )
         // Inner icon frame.
         Box(

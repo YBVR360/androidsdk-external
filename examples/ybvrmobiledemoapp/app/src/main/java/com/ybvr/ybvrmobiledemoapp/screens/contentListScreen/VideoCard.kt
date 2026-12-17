@@ -24,39 +24,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ybvr.ybvrmobiledemoapp.data.Video
-import com.ybvr.ybvrmobiledemoapp.screens.playbackControls.PbcIcon
-import com.ybvr.ybvrmobiledemoapp.screens.playbackControls.PbcIconImage
 import com.ybvr.ybvrmobiledemoapp.screens.playbackControls.PbcTokens
 import com.ybvr.ybvrmobiledemoapp.ui.theme.Roboto
 
 /**
- * How a piece of content is presented, shown as a tag on its card.
- *
- * Parsed from [Video.contentType]; an unrecognised or absent value yields `null` and the card
- * simply carries no tag, rather than guessing.
- */
-enum class ContentType(val label: String, val icon: PbcIcon) {
-    Immersive("Immersive", PbcIcon.Immersive),
-    SingleView("Single-View", PbcIcon.Screen),
-    Multiview("Multiview", PbcIcon.Multiview);
-
-    companion object {
-        fun from(raw: String?): ContentType? = when (raw?.lowercase()?.replace("_", "-")) {
-            "immersive" -> Immersive
-            "single-view", "singleview", "flat" -> SingleView
-            "multiview", "multicam", "controlroom", "control-room" -> Multiview
-            else -> null
-        }
-    }
-}
-
-/**
- * One entry in the content selector: an optional LIVE badge, the title, and a tag saying how the
- * content is presented.
+ * One entry in the content selector: an optional LIVE badge and the title. Library tags were
+ * dropped (UX-M12), so the card carries no content-type tag.
  *
  * Sized for a phone rather than for the headset the design was drawn against — structure, colours,
  * radii and spacing are as designed, while the type steps down to the scale the rest of this app
- * uses (a 32sp title and 24sp tag label would not fit a portrait phone).
+ * uses (a 32sp title would not fit a portrait phone).
  */
 @Composable
 fun VideoCard(
@@ -64,7 +41,6 @@ fun VideoCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val contentType = ContentType.from(video.contentType)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -85,12 +61,7 @@ fun VideoCard(
             color = PbcTokens.TitleOnBackground,
             maxLines = TITLE_MAX_LINES,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
         )
-
-        if (contentType != null) {
-            ContentTag(contentType)
-        }
     }
 }
 
@@ -123,30 +94,11 @@ private fun LiveNowBadge() {
     }
 }
 
-/** The presentation tag: a rounded chip with the content type's glyph and label. */
-@Composable
-private fun ContentTag(type: ContentType) {
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(TAG_RADIUS))
-            .background(PbcTokens.BackgroundLvl3)
-            .padding(horizontal = TAG_PADDING_H, vertical = TAG_PADDING_V),
-        horizontalArrangement = Arrangement.spacedBy(TAG_GAP),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PbcIconImage(
-            icon = type.icon,
-            tint = PbcTokens.TitleOnBackground,
-            modifier = Modifier.size(TAG_ICON),
-        )
-        Text(type.label, style = TagLabel, color = PbcTokens.TitleOnBackground)
-    }
-}
-
 // ── Layout constants ──────────────────────────────────────────────────────────
 
 private val CARD_RADIUS = 24.dp
-private val CARD_MIN_HEIGHT = 156.dp
+// The design's tagless card is 220/272 of the tagged one; 156dp scaled the same way.
+private val CARD_MIN_HEIGHT = 126.dp
 private val CARD_PADDING_START = 20.dp
 private val CARD_PADDING_END = 16.dp
 private val CARD_PADDING_V = 20.dp
@@ -159,21 +111,18 @@ private val BADGE_PADDING_V = 5.dp
 private val BADGE_GAP = 6.dp
 private val BADGE_DOT = 10.dp
 
-private val TAG_RADIUS = 12.dp
-private val TAG_PADDING_H = 12.dp
-private val TAG_PADDING_V = 8.dp
-private val TAG_GAP = 8.dp
-private val TAG_ICON = 18.dp
-
-/** Roboto Regular 22/28 — the card title, stepped down from the design's 32sp headline. */
+/**
+ * Roboto Regular 18/24 — the card title, stepped down from the design's 32sp headline in
+ * proportion with the 14sp badge label, as the design's 32/24 pair (UX-M1).
+ */
 private val CardTitle = TextStyle(
     fontFamily = Roboto,
     fontWeight = FontWeight.Normal,
-    fontSize = 22.sp,
-    lineHeight = 28.sp,
+    fontSize = 18.sp,
+    lineHeight = 24.sp,
 )
 
-/** Roboto Medium 14/20 — tag and badge labels, matching every other chip in the app. */
+/** Roboto Medium 14/20 — the badge label, matching every other chip in the app. */
 private val TagLabel = TextStyle(
     fontFamily = Roboto,
     fontWeight = FontWeight.Medium,

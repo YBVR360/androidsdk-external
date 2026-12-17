@@ -1,10 +1,10 @@
 package com.ybvr.ybvrmobiledemoapp.screens
 
+import android.app.Activity
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.os.SystemClock
 import android.util.Log
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,16 +26,27 @@ import com.ybvr.ybvrmobiledemoapp.screens.playbackControls.PlaybackToggleRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import com.ybvr.sdk.common.CameraChangeState
 import com.ybvr.ybvrmobiledemoapp.screens.playbackControls.LanguageMenu
 import com.ybvr.ybvrmobiledemoapp.screens.playbackControls.PlaybackControlsBarMobile
 import com.ybvr.ybvrmobiledemoapp.screens.playbackControls.PlayerTopBar
+import com.ybvr.ybvrmobiledemoapp.screens.playbackControls.StepTurnButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.runtime.DisposableEffect
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -48,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -56,6 +68,7 @@ import com.ybvr.android.exoplr2avp.ui.AspectRatioFrameLayout
 import com.ybvr.sdk.common.Geometry
 import com.ybvr.sdk.common.PlayerHandle
 import com.ybvr.sdk.common.PlayerState
+import com.ybvr.sdk.common.StampCrop
 import com.ybvr.sdk.common.TrackSelectionState
 import com.ybvr.sdk.common.VideoFormatInfo
 import com.ybvr.sdk.common.YbResult
@@ -68,12 +81,18 @@ import com.ybvr.sdk.common.setVolume
 import com.ybvr.sdk.common.togglePlayPause
 import com.ybvr.sdk.core.YbVideo
 import com.ybvr.sdk.core.YbVideoView
+import com.ybvr.ybvrmobiledemoapp.navigation.AppScreens
 import com.ybvr.ybvrmobiledemoapp.screens.playbackControls.PbcTokens
+import com.ybvr.ybvrmobiledemoapp.utils.LocalToastController
 import com.ybvr.ybvrmobiledemoapp.utils.DeviceType
+import com.ybvr.ybvrmobiledemoapp.utils.RequestScreenOrientation
+import com.ybvr.ybvrmobiledemoapp.utils.isAwaitingOrientation
+import com.ybvr.ybvrmobiledemoapp.utils.isPhoneForOrientation
 import com.ybvr.ybvrmobiledemoapp.utils.getDeviceType
 import com.ybvr.ybvrmobiledemoapp.viewmodels.ActiveRenderer
 import com.ybvr.ybvrmobiledemoapp.viewmodels.VideoContentViewModel
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -90,27 +109,18 @@ private const val CONTROLS_IDLE_MS = 5_000L
 private const val LIVE_EDGE_TOLERANCE_MS = 5_000L
 
 // Inset of the control cluster from the screen edges.
-private val CONTROLS_SIDE_INSET = 28.dp
+private val CONTROLS_SIDE_INSET = 16.dp
 private val CONTROLS_BOTTOM_INSET = 16.dp
 private val CONTROLS_STACK_GAP = 8.dp
 
+// Inset of the step-turn buttons from the side edges.
+private val STEP_TURN_INSET = 40.dp
+
 // A track menu floats just above the control bar and may grow to the top inset before its rows
 // start scrolling. It sits on the right, so overlapping the top bar's scrim hides nothing.
-private val MENU_BOTTOM_OFFSET = 72.dp
+// The bar's 56dp plus the 8dp gap the stack uses.
+private val MENU_BOTTOM_OFFSET = 64.dp
 private val MENU_TOP_INSET = 16.dp
-
-/**
- * Fraction of each edge of a stamped frame taken up by the YBVR stamp.
- *
- * The stamp is a border of data pixels baked into every frame of a stamped stream. The immersive
- * and control-room renderers read it and then draw from inside it, but the flat path hands the
- * decoded frame to the output surface untouched, so there the band would be on screen. Matches the
- * UV inset the legacy sdksupport renderer applied to its flat quad (PlaneGeometryBuilder.uvPadding).
- */
-private const val STAMP_EDGE_FRACTION = 0.015f
-
-/** Scale that pushes [STAMP_EDGE_FRACTION] off each edge, leaving only the picture visible. */
-private const val STAMP_CROP_SCALE = 1f / (1f - 2f * STAMP_EDGE_FRACTION)
 
 // Fling inertia is mirrored a frame at a time while it decays; between flings the loop just
 // idles cheaply rather than spinning at frame rate.
@@ -165,7 +175,7 @@ internal class PlaybackUi(
 /**
  * Plays the video the user selected in the content list.
  *
- * Creates a player from [VideoContentViewModel.playbackConfig], opens it, and presents it through
+ * Creates a player from [VideoContentViewModel.buildPlaybackConfig], opens it, and presents it through
  * the SDK's drop-in [YbVideoView] — which hosts whichever renderer the pipeline selected
  * (`DirectRenderer` for flat content, `ImmersiveRenderer` for the immersive projections).
  *
@@ -175,9 +185,9 @@ internal class PlaybackUi(
  * For immersive projections the renderer's camera is driven by [ImmersiveTouchController] — drag,
  * fling and pinch — with Recenter in the toggle row.
  *
- * Multicamera streams get one of two presentations, never both: a control-room mosaic gets the
- * [ControlRoomDrawer] of live miniscreens, and any other multicamera stream gets the
- * [CameraMapMobile] viewpoint map behind the Camera Map toggle.
+ * Multicamera streams get the [CameraMapMobile] viewpoint map behind the Camera Map toggle, and a
+ * control room gets the [ControlRoomDrawer] of live miniscreens. A stream that has both — ordinary
+ * cameras plus a control room — keeps the map while in the control room: it is the way back out.
  *
  * Audio and subtitle tracks are selected for real through the SDK's track API; `YbVideoView`
  * renders the cues itself once a text track is active, so there is no subtitle drawing here.
@@ -188,40 +198,51 @@ fun VideoPlayerScreen(
     context: Context,
     viewModel: VideoContentViewModel,
 ) {
-    val config = viewModel.playbackConfig
+    // A fresh configuration, and with it a fresh renderer pipeline, for each player: destroying a
+    // player releases its pipeline's renderers, so a configuration reused by a second player (the
+    // screen rebuilt after a configuration change) would hand it dead renderers: a black picture
+    // and no Recenter (APP-11). Remembered, so recompositions keep the one this player opened with.
+    val config = remember { viewModel.buildPlaybackConfig() }
     val title = viewModel.selectedVideo?.name ?: "Video"
-    val activity = context as? ComponentActivity
 
     // The player is landscape on phones: the control bar is laid out against the long edge, and
     // immersive content has far more to show across it. Tablets keep the sensor default.
-    val configuration = LocalConfiguration.current
-    LaunchedEffect(configuration) {
-        activity?.requestedOrientation = when (getDeviceType(configuration)) {
-            DeviceType.Phone -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            else -> ActivityInfo.SCREEN_ORIENTATION_SENSOR
-        }
-    }
+    // Requested as the screen enters, so the rotation is under way before anything is drawn, and
+    // black until it is done; see RequestScreenOrientation and isAwaitingOrientation.
+    val orientation =
+        if (isPhoneForOrientation(LocalConfiguration.current)) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        else ActivityInfo.SCREEN_ORIENTATION_SENSOR
+    RequestScreenOrientation(orientation, immediate = true)
+    val awaitingLandscape = isAwaitingOrientation(orientation)
 
     var handle by remember { mutableStateOf<PlayerHandle?>(null) }
-    var errorText by remember { mutableStateOf<String?>(null) }
+
+    // A video that cannot be loaded closes, back to the library, with a notice there; the same on
+    // every platform. Covers a failure to open (an unreachable manifest or signaling file, say)
+    // and a fatal playback error afterwards. Pops this screen by route, so a second failure
+    // arriving before the first has left cannot pop the library too.
+    val toastController = LocalToastController.current
+    fun closeWithError(reason: String) {
+        Log.e(TAG, "closing the player: $reason")
+        toastController?.showVideoLoadError()
+        navController.popBackStack(AppScreens.VideoPlayerScreen.route, inclusive = true)
+    }
 
     // 1. Create + open the player for the selected content.
     LaunchedEffect(config) {
         if (config == null) {
-            errorText = "No video selected"
+            closeWithError("no video selected")
             return@LaunchedEffect
         }
         val (result, h) = YbVideo.createPlayer(config)
         if (result != YbResult.SUCCESS) {
-            Log.e(TAG, "createPlayer failed: $result")
-            errorText = "Could not open video ($result)"
+            closeWithError("createPlayer failed: $result")
             return@LaunchedEffect
         }
         val open = YbVideo.openContent(h)
         if (open != YbResult.SUCCESS) {
-            Log.e(TAG, "openContent failed: $open")
             YbVideo.destroyPlayer(h)
-            errorText = "Could not open video ($open)"
+            closeWithError("openContent failed: $open")
             return@LaunchedEffect
         }
         handle = h
@@ -234,15 +255,30 @@ fun VideoPlayerScreen(
 
     // 3. Park the output surface while backgrounded. If the surface's consumer stops acquiring
     // buffers the BufferQueue fills within two or three frames, and the renderer's next
-    // eglSwapBuffers blocks its GL thread, freezing all rendering (usage guide §9.2).
+    // eglSwapBuffers blocks its GL thread, freezing all rendering.
+    //
+    // 4. Pause while the app is not visible (home, app switcher, screen lock) and resume on return
+    // if it was playing. Otherwise the audio carries on for seconds after leaving (APP-8), and a
+    // locked phone keeps playing (APP-10).
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, handle) {
         val h = handle
+        var resumeOnStart = false
         val observer = LifecycleEventObserver { _, event ->
             if (h == null) return@LifecycleEventObserver
             when (event) {
                 Lifecycle.Event.ON_PAUSE -> YbVideo.setOutputSurfaceEnabled(h, false)
                 Lifecycle.Event.ON_RESUME -> YbVideo.setOutputSurfaceEnabled(h, true)
+                Lifecycle.Event.ON_STOP -> {
+                    // Play intent, not IsPlaying: buffering reads as not playing, so a video still
+                    // loading went unpaused and its audio started once the buffer filled.
+                    resumeOnStart = YbVideo.GetPlayWhenReady(h)
+                    YbVideo.Pause(h)
+                }
+                Lifecycle.Event.ON_START -> if (resumeOnStart) {
+                    resumeOnStart = false
+                    YbVideo.Play(h)
+                }
                 else -> Unit
             }
         }
@@ -255,6 +291,26 @@ fun VideoPlayerScreen(
         val flow = handle?.getPlayerState()
         if (flow != null) flow.collect { value = it } else value = null
     }
+    // Keep the screen awake while the video plays (APP-9); paused, it can sleep as usual. Set on the
+    // hosting view, so it lapses by itself when the player screen goes away.
+    val hostView = LocalView.current
+    val isPlaying = playerState is PlayerState.Playing
+    DisposableEffect(hostView, isPlaying) {
+        hostView.keepScreenOn = isPlaying
+        onDispose { hostView.keepScreenOn = false }
+    }
+
+    // The OS status bar is hidden for as long as the player is on screen, so the video has the
+    // whole display; a swipe from the top edge brings it back for a moment. Shown again on leaving,
+    // for the library.
+    DisposableEffect(context, hostView) {
+        val window = (context as? Activity)?.window
+        val insets = window?.let { WindowCompat.getInsetsController(it, hostView) }
+        insets?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        insets?.hide(WindowInsetsCompat.Type.statusBars())
+        onDispose { insets?.show(WindowInsetsCompat.Type.statusBars()) }
+    }
+
     var positionMs by remember { mutableStateOf(0L) }
     var durationMs by remember { mutableStateOf(0L) }
     LaunchedEffect(handle) {
@@ -302,10 +358,31 @@ fun VideoPlayerScreen(
 
     // Camera map from signaling: one pin per Point-of-View at its real (normalized) position, over
     // the MapPresentation poster when the stream publishes one.
+    //
+    // Viewpoints that belong to a control room are not placed on the field: as in the Quest app,
+    // the room gets a Multiview field of its own with a single pin, and its cameras are picked from
+    // the miniscreens once it is on screen. Membership is read from ControlRoom.cameraIds, not
+    // PointOfView.controlRoomId — V4 stamps one stream-level id onto every viewpoint, so that field
+    // cannot tell a control-room camera from a standalone one.
     val mapPresentation = remember(handle) { handle?.let { YbVideo.GetMapPresentation(it) } }
-    val cameraPins = remember(handle, activeCamera, mapPresentation) {
+    val controlRoom = remember(handle, playerState) {
+        handle?.let { YbVideo.GetControlRooms(it).firstOrNull { room -> room.cameraIds.isNotEmpty() } }
+    }
+    val multiviewPin = remember(controlRoom, activeCamera) {
+        controlRoom?.let { room ->
+            CameraMapPin(
+                // Enter on the room's declared default when it names one of its cameras.
+                id = room.cameraIds.firstOrNull { it == room.defaultCameraId } ?: room.cameraIds.first(),
+                selected = activeCamera?.id in room.cameraIds,
+            )
+        }
+    }
+    val cameraPins = remember(handle, activeCamera, mapPresentation, controlRoom) {
         val h = handle ?: return@remember emptyList()
-        val povs = YbVideo.GetPointsOfView(h).filter { it.isEnabled }.sortedBy { it.sortingIndex }
+        val roomCameras = controlRoom?.cameraIds.orEmpty().toSet()
+        val povs = YbVideo.GetPointsOfView(h)
+            .filter { it.isEnabled && it.cameraId !in roomCameras }
+            .sortedBy { it.sortingIndex }
         val map = mapPresentation?.takeIf { it.isEnabled }
         // Place each POV on the field. With a MapPresentation, use its offset/scale/rotation
         // transform; otherwise fall back to normalizing the POVs to their own bounding box.
@@ -331,20 +408,20 @@ fun VideoPlayerScreen(
     }
     val mapPosterUrl = mapPresentation
         ?.let { it.mobilePosterUrl.ifBlank { null } ?: it.posterUrl.ifBlank { null } }
-    // A single viewpoint offers no choice to make — a control-room stream whose one POV just
-    // points at the control room switches via its miniscreens instead — so the map is suppressed.
-    val hasCameraMap = cameraPins.size > 1
+    // A single viewpoint offers no choice to make — a control-room-only stream collapses to its one
+    // Multiview pin and switches via its miniscreens instead — so the map is suppressed.
+    val hasCameraMap = cameraPins.size + (if (multiviewPin != null) 1 else 0) > 1
 
-    // A control-room stream is a server-composited mosaic: one decoded frame carrying the main
-    // programme plus every camera. It gets the miniscreen drawer instead of the camera map — the
-    // two presentations are mutually exclusive, and a control room's single Point-of-View offers
-    // nothing to place on a map anyway.
+    // A control room is a server-composited mosaic: one decoded frame carrying the main programme
+    // plus a miniscreen per camera of the room. It gets the miniscreen drawer. A control-room-only
+    // stream has a single Point-of-View, so it shows no map; a stream that also has ordinary
+    // cameras keeps its map, which is how the user leaves the control room.
     val isControlRoom = activeRenderer == ActiveRenderer.ControlRoom
     // Re-read as the player settles: signaling is parsed during openContent, but keying this only
     // on isControlRoom would cache whatever the first composition saw.
     val controlRoomCameras = remember(handle, isControlRoom, playerState) {
         val h = handle
-        if (isControlRoom && h != null) YbVideo.GetCameras(h) else emptyList()
+        if (isControlRoom && h != null) YbVideo.GetControlRoomCameras(h) else emptyList()
     }
 
     // Audio volume [0,1], seeded from the player's current value. lastNonZeroVolume is the level
@@ -370,6 +447,14 @@ fun VideoPlayerScreen(
     val atLiveEdge = !timeshiftAllowed ||
         durationMs <= 0L ||
         (durationMs - positionMs) <= LIVE_EDGE_TOLERANCE_MS
+
+    // A finished video closes, back to the library: decided in sync, rather than replaying (APP-2).
+    LaunchedEffect(playerState, isLive) {
+        if (playerState is PlayerState.Ended && !isLive) navController.popBackStack()
+    }
+    LaunchedEffect(playerState) {
+        (playerState as? PlayerState.Error)?.let { closeWithError("playback error: ${it.message}") }
+    }
 
     // Audio and subtitle tracks come from one source or the other, never a mix of both.
     //
@@ -404,11 +489,12 @@ fun VideoPlayerScreen(
 
     // When is the button worth offering?
     //
-    //  - Signalled: any declared track counts. The author published it deliberately.
-    //  - Unsignalled: a detected list needs more than one entry to represent a choice — a lone
-    //    track is just what the stream plays anyway.
-    val audioAvailable =
-        if (usesSignaling) audioLanguages.isNotEmpty() else audioLanguages.size > 1
+    //  - Audio: only with more than one language to choose between, signalled or not. A single
+    //    declared track is what the stream plays anyway, and offering it showed an audio button on
+    //    single-audio streams (CRv2, 180, 180x2), unlike the Apple SDK (APP-1).
+    //  - Subtitles, signalled: any declared track counts, since even one is a choice: on or off.
+    //  - Subtitles, unsignalled: a detected list needs more than one entry.
+    val audioAvailable = audioLanguages.size > 1
     val subtitlesAvailable =
         if (usesSignaling) subtitleLanguages.isNotEmpty() else subtitleLanguages.size > 1
 
@@ -432,8 +518,20 @@ fun VideoPlayerScreen(
     var controlsVisible by remember { mutableStateOf(true) }
     val lastInteraction = remember { longArrayOf(SystemClock.uptimeMillis()) }
     val keepAlive: () -> Unit = { lastInteraction[0] = SystemClock.uptimeMillis() }
-    LaunchedEffect(controlsVisible) {
-        if (!controlsVisible) return@LaunchedEffect
+    // The open audio or subtitles menu. It stays open through any number of selections; it closes
+    // on its own button, on the other menu's (which opens instead), on any other control, on a touch
+    // outside the controls, and on Back.
+    //
+    // A track menu left open when the controls hide would become invisible state: the next tap on
+    // its button would toggle it shut with nothing to see. So it closes with the controls.
+    val menuState = remember { mutableStateOf(PlayerMenu.None) }
+    var openMenu by menuState
+    val menuOpen = openMenu != PlayerMenu.None
+    // Auto-hide waits while a menu is open, and starts over from the full CONTROLS_IDLE_MS when it
+    // closes rather than resuming the time left.
+    LaunchedEffect(controlsVisible, menuOpen) {
+        if (!controlsVisible) openMenu = PlayerMenu.None
+        if (!controlsVisible || menuOpen) return@LaunchedEffect
         keepAlive()
         while (isActive) {
             val idle = SystemClock.uptimeMillis() - lastInteraction[0]
@@ -441,7 +539,24 @@ fun VideoPlayerScreen(
             delay(CONTROLS_IDLE_MS - idle)
         }
     }
-    val onToggleControls: () -> Unit = { controlsVisible = !controlsVisible }
+    // A tap on the video with a menu open closes only the menu; the next one hides the controls.
+    val onToggleControls: () -> Unit = {
+        if (openMenu != PlayerMenu.None) openMenu = PlayerMenu.None
+        else controlsVisible = !controlsVisible
+    }
+    BackHandler(enabled = menuOpen) { openMenu = PlayerMenu.None }
+    // Backgrounded, the menu closes, and on return the controls come back in their default state:
+    // shown, no menu, with a full idle period.
+    val resumed = lifecycleOwner.lifecycle.currentStateAsState().value
+        .isAtLeast(Lifecycle.State.RESUMED)
+    LaunchedEffect(resumed) {
+        if (!resumed) {
+            openMenu = PlayerMenu.None
+        } else {
+            keepAlive()
+            controlsVisible = true
+        }
+    }
 
     val h = handle
     val ui = h?.let {
@@ -510,7 +625,7 @@ fun VideoPlayerScreen(
     }
 
     when {
-        errorText != null -> StatusScreen { Text(errorText!!, color = PbcTokens.OnSurface) }
+        awaitingLandscape -> StatusScreen {}
         h == null || ui == null -> StatusScreen { CircularProgressIndicator(color = PbcTokens.Primary) }
         else -> VideoStage(
             context = context,
@@ -522,13 +637,15 @@ fun VideoPlayerScreen(
             activeRenderer = activeRenderer,
             isStamped = viewModel.isStamped,
             cameraPins = cameraPins,
+            multiviewPin = multiviewPin,
             mapPosterUrl = mapPosterUrl,
-            hasCameraMap = hasCameraMap && !isControlRoom,
+            hasCameraMap = hasCameraMap,
             controlRoomCameras = controlRoomCameras,
             activeCameraId = activeCamera?.id,
             controlsVisible = controlsVisible,
             onToggleControls = onToggleControls,
             onInteract = keepAlive,
+            menu = menuState,
         )
     }
 }
@@ -557,6 +674,7 @@ private fun VideoStage(
     /** Whether the stream carries stamp pixels — see [VideoContentViewModel.isStamped]. */
     isStamped: Boolean,
     cameraPins: List<CameraMapPin>,
+    multiviewPin: CameraMapPin?,
     mapPosterUrl: String?,
     hasCameraMap: Boolean,
     controlRoomCameras: List<Camera>,
@@ -564,9 +682,15 @@ private fun VideoStage(
     controlsVisible: Boolean,
     onToggleControls: () -> Unit,
     onInteract: () -> Unit,
+    /**
+     * The open track menu. The holder itself, not its value: the root's press handler, which closes
+     * the menu, must read it as it is at the release, after a tapped button has changed it.
+     */
+    menu: MutableState<PlayerMenu>,
 ) {
     val scope = rememberCoroutineScope()
     val videoView = remember { YbVideoView(context) }
+    val openMenu = menu.value
 
     // The pipeline carries an ImmersiveRenderer for every signalled stream, but it is only the
     // *active* one when the current camera's projection is immersive — a flat or control-room
@@ -582,20 +706,14 @@ private fun VideoStage(
         },
         label = "controlsEndInset",
     )
-    // Only one menu at a time — they occupy the same slot above the bar.
-    var openMenu by remember { mutableStateOf(PlayerMenu.None) }
+    // The Camera Map does not close with the controls, as the track menus do: it hides with them and
+    // comes back with them (APP-6, STREAM-13969). Its toggle is drawn selected whenever the map is,
+    // so its state stays visible.
     var cameraMapVisible by remember { mutableStateOf(false) }
 
-    // Everything the controls open is drawn only while the controls are up, so any of it left
-    // standing when they auto-hide becomes invisible state: the next tap on its button toggles it
-    // shut with nothing to see, and the button reads as dead until it is pressed a second time.
-    // Closing them along with the controls keeps what is on screen and what is in state the same.
-    LaunchedEffect(controlsVisible) {
-        if (!controlsVisible) {
-            openMenu = PlayerMenu.None
-            cameraMapVisible = false
-        }
-    }
+    // Where the root and the open menu sit on screen, so a press on the menu can be told apart.
+    var rootBounds by remember { mutableStateOf<Rect?>(null) }
+    var menuBounds by remember { mutableStateOf<Rect?>(null) }
 
     // Touch -> camera, and camera angles -> the SDK's viewport reporter. Installed for every
     // stream so tap-to-toggle works uniformly; it no-ops the pan gestures when there is no camera.
@@ -636,7 +754,7 @@ private fun VideoStage(
     // geometry and only for the three Equirectangular180 variants — matched exactly here, because
     // a mirror that clamped on a different set would report angles the camera never reaches.
     LaunchedEffect(touch, format) {
-        touch.setIs180(isHalfSphere(format?.geometries?.firstOrNull()))
+        touch.setIs180(format?.geometries?.firstOrNull()?.isHalfSphere == true)
     }
 
     LaunchedEffect(handle) {
@@ -644,11 +762,17 @@ private fun VideoStage(
         YbVideo.Play(handle)
     }
     // detach() before the player is destroyed, so the surface removal isn't racing the renderer's
-    // teardown task on the same HandlerThread (immersive-renderer guide §11).
+    // teardown task on the same HandlerThread.
     DisposableEffect(Unit) { onDispose { videoView.detach() } }
 
+    // The stamp border is measured in pixels, so its crop follows every ABR rendition, which
+    // `format` does not report.
+    val stampCrop by produceState(StampCrop.NONE, handle) {
+        YbVideo.GetStampCropState(handle)?.collect { value = it }
+    }
+
     // How the decoded frame maps onto the screen, and whether any of it has to be cropped away.
-    LaunchedEffect(format, activeRenderer, isStamped) {
+    LaunchedEffect(format, activeRenderer, isStamped, stampCrop) {
         val flat = activeRenderer == ActiveRenderer.Direct
         // Only on the flat path is the decoded frame the picture, so only there does its aspect
         // ratio mean anything. ZOOM honours it and fills the screen, cropping the overflow rather
@@ -661,16 +785,42 @@ private fun VideoStage(
         )
         // A stamped frame carries its border of data pixels into the flat path untouched — the
         // pass-through renderer has no shader in which to sample past it. Oversizing the surface
-        // view pushes the band outside the frame that clips it, which is the view-layer equivalent
-        // of the UV inset the GL path would use. The other renderers already draw inside the stamp.
-        val crop = if (flat && isStamped) STAMP_CROP_SCALE else 1f
-        videoView.surfaceView.scaleX = crop
-        videoView.surfaceView.scaleY = crop
+        // view per axis pushes exactly the border's pixels outside the frame that clips it. The
+        // other renderers already draw inside the stamp. A phone shows a stereo frame packed, both
+        // eyes on screen, so the crop is measured on the whole frame.
+        val crop = if (flat && isStamped) stampCrop.wholeFrame() else StampCrop.NONE
+        videoView.surfaceView.scaleX = crop.scaleX
+        videoView.surfaceView.scaleY = crop.scaleY
     }
 
     // No clickable here: the video view's touch listener owns the gestures, taps included, so the
     // pan and pinch handling and the tap-to-toggle cannot fight over the same events.
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    //
+    // Interaction keeps the controls up, watched here once for the whole screen. It used to be a
+    // pointer-input modifier on the top bar, the control column and the menu, each spanning its
+    // whole bounds, and Compose stops at the first sibling a touch hits even when nothing consumes
+    // it. So those regions swallowed touches meant for what lay beneath: Back behind the open map
+    // (APP-5), the drawer's first miniscreen behind the top bar, taps and drags on the empty space
+    // around the controls (APP-7). Observed from the parent, nothing is in anything's way.
+    //
+    // Closing the open menu on a press anywhere but the menu is watched here too, for the same
+    // reason: on a control, the control still does its job in that same tap.
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .onGloballyPositioned { rootBounds = it.boundsInRoot() }
+            .keepControlsAlive(onInteract)
+            .closeMenuOnPress(
+                menu = { menu.value },
+                close = { menu.value = PlayerMenu.None },
+                isInMenu = { position ->
+                    val origin = rootBounds?.topLeft
+                    val bounds = menuBounds
+                    origin != null && bounds != null && bounds.contains(position + origin)
+                },
+            )
+    ) {
         AndroidView(factory = { videoView }, modifier = Modifier.fillMaxSize())
 
         // The drawer overlays the video rather than resizing it, and stays up independently of the
@@ -694,11 +844,16 @@ private fun VideoStage(
         }
 
         if (controlsVisible) {
+            // Ends where the drawer begins, as the bar below does: its scrim no longer darkens
+            // the miniscreens, and a long title ends in "…" before it rather than running
+            // underneath (UX-M4).
             PlayerTopBar(
                 title = ui.title,
                 cameraName = cameraName,
                 onBack = ui.onBack,
-                modifier = Modifier.align(Alignment.TopCenter).keepControlsAlive(onInteract),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(end = controlsEndInset),
             )
 
             Column(
@@ -707,8 +862,7 @@ private fun VideoStage(
                     .padding(horizontal = CONTROLS_SIDE_INSET, vertical = CONTROLS_BOTTOM_INSET)
                     // Keep the bar clear of the drawer instead of running underneath it.
                     // Insetting by the drawer's own width holds on any screen size.
-                    .padding(end = controlsEndInset)
-                    .keepControlsAlive(onInteract),
+                    .padding(end = controlsEndInset),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(CONTROLS_STACK_GAP),
             ) {
@@ -717,6 +871,7 @@ private fun VideoStage(
                     CameraMapMobile(
                         pins = cameraPins,
                         posterUrl = mapPosterUrl,
+                        multiviewPin = multiviewPin,
                         onSelect = { cameraId ->
                             onInteract()
                             // SwitchCamera suspends: on an OTT stream it updates the viewport
@@ -737,6 +892,7 @@ private fun VideoStage(
                         cameraMapVisible = !cameraMapVisible
                     },
                     showRecenter = immersiveCamera != null,
+                    recenterEnabled = !touch.isCentered,
                     onRecenter = {
                         onInteract()
                         touch.recenter()
@@ -759,6 +915,8 @@ private fun VideoStage(
                     captionsEnabled = ui.selectedSubtitle != null,
                     subtitlesAvailable = ui.subtitlesAvailable,
                     audioAvailable = ui.audioAvailable,
+                    captionsMenuOpen = openMenu == PlayerMenu.Subtitles,
+                    languageMenuOpen = openMenu == PlayerMenu.Audio,
                     isLive = ui.isLive,
                     timeshiftAllowed = ui.timeshiftAllowed,
                     atLiveEdge = ui.atLiveEdge,
@@ -774,18 +932,44 @@ private fun VideoStage(
                                 else ui.subtitleLanguages.first()
                             )
                         } else {
-                            openMenu =
+                            menu.value =
                                 if (openMenu == PlayerMenu.Subtitles) PlayerMenu.None
                                 else PlayerMenu.Subtitles
                         }
                     },
                     onLanguage = {
                         onInteract()
-                        openMenu =
+                        menu.value =
                             if (openMenu == PlayerMenu.Audio) PlayerMenu.None else PlayerMenu.Audio
                     },
                 )
             }
+        }
+
+        // Step-turn buttons (UX-M9), on the side edges, vertically centred, while the controls are
+        // up on an immersive camera. After the control column so it cannot take their taps, and
+        // before the menus, which stay last.
+        if (controlsVisible && immersiveCamera != null) {
+            StepTurnButton(
+                right = false,
+                onClick = {
+                    onInteract()
+                    scope.launch { touch.stepTurn(right = false) }
+                },
+                modifier = Modifier.align(Alignment.CenterStart).padding(start = STEP_TURN_INSET),
+                enabled = touch.canTurnLeft,
+            )
+            StepTurnButton(
+                right = true,
+                onClick = {
+                    onInteract()
+                    scope.launch { touch.stepTurn(right = true) }
+                },
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = STEP_TURN_INSET + controlsEndInset),
+                enabled = touch.canTurnRight,
+            )
         }
 
         // The track menus float rather than sitting in the bar's own column: stacked there, a menu
@@ -793,10 +977,9 @@ private fun VideoStage(
         // pushed the bar off the bottom of the screen. As an overlay it grows into the room
         // available and scrolls beyond that, while the bar never moves.
         //
-        // They must also be the LAST children of this Box. Compose hit-tests overlapping siblings
-        // in reverse order and stops at the first one hit, and both the top bar and the control
-        // column carry a pointer-input modifier spanning their whole bounds — so a menu declared
-        // ahead of them still draws, but loses every tap landing inside either of them.
+        // They stay the LAST children of this Box. Compose hit-tests overlapping siblings in reverse
+        // order and stops at the first one hit, so a menu declared ahead of the control column
+        // would lose taps wherever the bar's buttons overlap it.
         if (controlsVisible && openMenu != PlayerMenu.None) {
             Box(
                 modifier = Modifier
@@ -805,33 +988,27 @@ private fun VideoStage(
                         top = MENU_TOP_INSET,
                         end = CONTROLS_SIDE_INSET + controlsEndInset,
                         bottom = CONTROLS_BOTTOM_INSET + MENU_BOTTOM_OFFSET,
-                    )
-                    .keepControlsAlive(onInteract),
+                    ),
             ) {
+                // Selecting leaves the menu open, so several tracks can be tried in a row.
+                val menuModifier = Modifier.onGloballyPositioned { menuBounds = it.boundsInRoot() }
                 when (openMenu) {
                     PlayerMenu.Audio -> LanguageMenu(
                         languages = ui.audioLanguages,
                         selected = ui.selectedAudio,
-                        onSelect = { tag ->
-                            ui.onSelectAudio(tag)
-                            openMenu = PlayerMenu.None
-                        },
+                        onSelect = { tag -> ui.onSelectAudio(tag) },
+                        modifier = menuModifier,
                         title = "Audio",
                     )
 
                     PlayerMenu.Subtitles -> LanguageMenu(
                         languages = ui.subtitleLanguages,
                         selected = ui.selectedSubtitle,
-                        onSelect = { tag ->
-                            ui.onSelectSubtitle(tag)
-                            openMenu = PlayerMenu.None
-                        },
+                        onSelect = { tag -> ui.onSelectSubtitle(tag) },
+                        modifier = menuModifier,
                         title = "Subtitles",
                         offLabel = "Off",
-                        onSelectOff = {
-                            ui.onSelectSubtitle(null)
-                            openMenu = PlayerMenu.None
-                        },
+                        onSelectOff = { ui.onSelectSubtitle(null) },
                     )
 
                     PlayerMenu.None -> Unit
@@ -842,10 +1019,11 @@ private fun VideoStage(
 }
 
 /**
- * Keeps the controls from auto-hiding while the user is touching them.
+ * Keeps the controls from auto-hiding while the user is touching the screen.
  *
  * Observes pointer events on the [PointerEventPass.Initial] pass without consuming them, so the
- * buttons and the timeline still receive the same gestures.
+ * buttons, the timeline and the video still receive the same gestures. Applied to the root only:
+ * on a child it would also block hit-testing of the siblings beneath it.
  */
 private fun Modifier.keepControlsAlive(onInteract: () -> Unit): Modifier =
     this.pointerInput(Unit) {
@@ -853,6 +1031,36 @@ private fun Modifier.keepControlsAlive(onInteract: () -> Unit): Modifier =
             while (true) {
                 awaitPointerEvent(PointerEventPass.Initial)
                 onInteract()
+            }
+        }
+    }
+
+/**
+ * Closes the open track menu when a press outside it is released, so a tap on another control
+ * closes the menu and does its own job at once. A touch on the video closes it too.
+ *
+ * Observes without consuming, and only from the root, like [keepControlsAlive]. Closes only if the
+ * menu is still the one open at the press: a tap on the menu's own button has toggled it shut
+ * already, and one on the other menu's button has swapped it, and neither must be undone. Ported
+ * from the Quest sample.
+ */
+private fun Modifier.closeMenuOnPress(
+    menu: () -> PlayerMenu,
+    close: () -> Unit,
+    isInMenu: (Offset) -> Boolean,
+): Modifier =
+    this.pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val press = awaitPointerEvent(PointerEventPass.Initial)
+                if (press.type != PointerEventType.Press) continue
+                val openAtPress = menu()
+                if (openAtPress == PlayerMenu.None) continue
+                if (isInMenu(press.changes.first().position)) continue
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Final)
+                } while (event.changes.any { it.pressed })
+                if (menu() == openAtPress) close()
             }
         }
     }
@@ -865,17 +1073,6 @@ private fun StatusScreen(content: @Composable () -> Unit) {
         contentAlignment = Alignment.Center,
     ) { content() }
 }
-
-/**
- * Whether [geometry] is one of the three projections the immersive renderer clamps yaw for.
- *
- * Kept deliberately narrow to match `ImmersiveRenderer.onVideoFormatChanged`: dome, fisheye and
- * the cube-map variants are *not* in its set, even though some are visually hemispherical.
- */
-private fun isHalfSphere(geometry: Geometry?): Boolean =
-    geometry is Geometry.Equirectangular180Mono ||
-        geometry is Geometry.Equirectangular180StereoTopBottom ||
-        geometry is Geometry.Equirectangular180StereoLeftRight
 
 /**
  * Normalizes a coordinate into `[0,1]` across `[min,max]`; centres it if the range is degenerate.

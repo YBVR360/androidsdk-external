@@ -43,30 +43,7 @@
             android:name="libossdk.oculus.so"
             android:required="true" />
 
-        <!--
-          2D (pancake) entry point, and the app's launch target: a resizable window in Horizon
-          Home. From here the viewer can switch to ImmersiveActivity (see hybrid/HybridMode.kt).
-          singleTask so a switch back from immersive lands in onNewIntent.
-        -->
-        <activity
-            android:name=".MainActivity"
-            android:configChanges="screenSize|screenLayout|orientation|keyboardHidden|keyboard|navigation|uiMode"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:resizeableActivity="true"
-            android:theme="@android:style/Theme.Black.NoTitleBar">
-            <layout
-                android:defaultHeight="700dp"
-                android:defaultWidth="1024dp" />
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="com.oculus.intent.category.2D" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
-
-        <!-- Immersive entry point. No LAUNCHER category: it is reached from MainActivity. -->
+        <!-- The app's only entry point: the immersive scene, launched straight from Horizon Home. -->
         <activity
             android:name=".immersive.ImmersiveActivity"
             android:configChanges="screenSize|screenLayout|orientation|keyboardHidden|keyboard|navigation|uiMode"
@@ -75,6 +52,7 @@
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="com.oculus.intent.category.VR" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>

@@ -1,13 +1,9 @@
 package com.ybvr.ybvrquestdemoapp.ui.theme
 
-
-
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import com.ybvr.ybvrquestdemoapp.R
 
 val Roboto = FontFamily(
@@ -43,95 +39,4 @@ val Montserrat = FontFamily(
         FontWeight.ExtraBold,
         variationSettings = FontVariation.Settings(FontVariation.weight(800)),
     ),
-)
-val headlineSmall = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.Bold,
-    fontSize = 24.sp,
-    letterSpacing = 0.15.sp,
-    lineHeight = 32.sp
-)
-val headlineMedium = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.Bold,
-    fontSize = 28.sp,
-    letterSpacing = 0.15.sp,
-    lineHeight = 36.sp
-)
-val headlineLarge = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.Bold,
-    fontSize = 32.sp,
-    letterSpacing = 0.15.sp,
-    lineHeight = 40.sp
-)
-val titleSmall = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 14.sp,
-    letterSpacing = 0.15.sp,
-    lineHeight = 20.sp
-)
-val titleMedium = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 22.sp,
-    letterSpacing = 0.15.sp,
-    lineHeight = 28.sp
-)
-val titleLarge = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 26.sp,
-    letterSpacing = 0.15.sp,
-    lineHeight = 32.sp
-)
-val subtitleMedium = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.Bold,
-    fontSize = 18.sp,
-    letterSpacing = 0.15.sp,
-    lineHeight = 24.sp
-)
-val subtitleLarge = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.Bold,
-    fontSize = 22.sp,
-    letterSpacing = 0.15.sp,
-    lineHeight = 28.sp
-)
-val bodyMedium = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.Medium,
-    fontSize = 14.sp,
-    letterSpacing = 0.15.sp,
-    lineHeight = 20.sp
-)
-val bodyLarge = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.Medium,
-    fontSize = 18.sp,
-    letterSpacing = 0.15.sp,
-    lineHeight = 24.sp
-)
-val labelSmall = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 11.sp,
-    letterSpacing = 0.15.sp,
-    lineHeight = 27.sp
-)
-val labelMedium = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 14.sp,
-    letterSpacing = 0.15.sp,
-    lineHeight = 20.sp
-)
-val labelLarge = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 18.sp,
-    letterSpacing = 0.15.sp,
-    lineHeight = 24.sp
 )

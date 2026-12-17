@@ -7,24 +7,32 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -49,7 +57,7 @@ import com.ybvr.ybvrquestdemoapp.screens.formatTime
  * mutes, and the glyph follows.
  *
  * Only presentation lives here. Everything it shows and every action it takes comes from the
- * caller, so the 2D player and the immersive controls panel drive the same component.
+ * caller, the immersive controls panel.
  *
  * @param cameraName the active camera, appended to the title ("Title - 360") as in the design.
  * @param captionsMenuOpen / languageMenuOpen whether the menu that button opens is showing —
@@ -76,8 +84,12 @@ fun PlaybackControlsPanel(
     onSeek: (Float) -> Unit,
     onCaptions: () -> Unit,
     onLanguage: () -> Unit,
+    /** The volume button: opens or closes the volume popover, whose state the caller keeps. */
+    onVolume: () -> Unit,
     modifier: Modifier = Modifier,
     captionsEnabled: Boolean = false,
+    /** Whether the volume popover is showing; the volume button renders selected while it is. */
+    volumeOpen: Boolean = false,
     captionsMenuOpen: Boolean = false,
     languageMenuOpen: Boolean = false,
     /** False when the stream offers no subtitle track to choose — the button is dimmed and inert. */
@@ -94,15 +106,22 @@ fun PlaybackControlsPanel(
     isContinuousLive: Boolean = false,
     /** Invoked when the pill is tapped while behind the live edge. */
     onGoLive: () -> Unit = {},
+    /**
+     * The volume popover's bounds in the root, or null once it closes. It hangs outside the
+     * panel's own bounds, so a caller tracking where the panel draws needs these too.
+     */
+    onVolumePopoverPlaced: (Rect?) -> Unit = {},
 ) {
     // A live stream without timeshift has nowhere to seek to, so the transport is inert and the
     // scrubber is locked. Live *with* timeshift behaves as on-demand does — except that at the
     // edge there is nothing ahead to skip to, which is why forward alone disables there.
     val canSeek = !isLive || timeshiftAllowed
     val canForward = canSeek && !(isLive && atLiveEdge)
-    val showElapsed = !(isLive && isContinuousLive)
+    // Elapsed time needs a reference point and a position worth knowing: not on a continuous
+    // stream, and not on an edge-only one, which shows no time at all.
+    val showElapsed = !isLive || (timeshiftAllowed && !isContinuousLive)
 
-    var volumeOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(volumeOpen) { if (!volumeOpen) onVolumePopoverPlaced(null) }
 
     Box(modifier = modifier.width(PANEL_WIDTH)) {
         Column {
@@ -158,7 +177,7 @@ fun PlaybackControlsPanel(
                         PbcButtonIcon(PbcIcon.Back, onClick = onBack)
                         PbcButtonIcon(
                             if (volume <= 0f) PbcIcon.VolumeOff else PbcIcon.VolumeOn,
-                            onClick = { volumeOpen = !volumeOpen },
+                            onClick = onVolume,
                             selected = volumeOpen,
                         )
                     }
@@ -202,16 +221,20 @@ fun PlaybackControlsPanel(
                     }
                 }
             }
-            // Room for the part of the popover that hangs below the panel.
-            if (volumeOpen) Spacer(Modifier.height(POPOVER_HEIGHT - POPOVER_TUCK))
         }
 
         if (volumeOpen) {
-            // Declared after the panel so it draws over the panel's lower edge, as designed.
+            // Declared after the panel so it draws over the panel's lower edge, as designed. It
+            // hangs below the panel by an offset, which takes no layout space: making room for it
+            // would grow the panel and shift a stack anchored by its bottom or centre.
             VolumePopover(
                 volume = volume,
                 onVolumeChange = onVolumeChange,
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = POPOVER_INSET),
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .offset(y = VOLUME_POPOVER_OVERHANG)
+                    .padding(start = POPOVER_INSET)
+                    .onGloballyPositioned { onVolumePopoverPlaced(it.boundsInRoot()) },
             )
         }
     }
@@ -221,7 +244,7 @@ fun PlaybackControlsPanel(
  * The timeline: elapsed label, scrubbable track, and the duration label or LIVE pill.
  *
  * On demand the track is a neutral bar with the played part in [PbcTokens.TrackPlayed] and no
- * visible thumb. Live, it turns red; with timeshift a 4×32 red thumb marks the playhead, and
+ * visible thumb at rest; a [SliderHead] dot shows while the ray is on it or holding it. Live, it turns red; with timeshift a 4×32 red thumb marks the playhead, and
  * without it the bar is solid to the edge, because there is only one position to be at.
  *
  * Scrubbing is the mobile behaviour: a tap seeks at once, a drag only moves a local position and
@@ -243,6 +266,11 @@ private fun TimeSlider(
 ) {
     var scrub by remember { mutableStateOf<Float?>(null) }
     val shown = scrub ?: progress.coerceIn(0f, 1f)
+    val pointer = remember { PointerStates() }
+    // The gesture handlers below outlive recompositions (they restart only when canSeek changes),
+    // so they must call the latest onSeek. The first one can come from before the duration was
+    // known, and it ignores every seek.
+    val seek by rememberUpdatedState(onSeek)
 
     Row(
         modifier = Modifier.fillMaxWidth().height(SLIDER_HEIGHT),
@@ -261,10 +289,11 @@ private fun TimeSlider(
             modifier = Modifier
                 .weight(1f)
                 .height(SLIDER_HEIGHT)
+                .trackPointer(pointer)
                 .pointerInput(canSeek) {
                     if (!canSeek) return@pointerInput
                     detectTapGestures { offset ->
-                        onSeek((offset.x / size.width).coerceIn(0f, 1f))
+                        seek((offset.x / size.width).coerceIn(0f, 1f))
                     }
                 }
                 .pointerInput(canSeek) {
@@ -274,7 +303,7 @@ private fun TimeSlider(
                             scrub = (offset.x / size.width).coerceIn(0f, 1f)
                         },
                         onDragEnd = {
-                            scrub?.let(onSeek)
+                            scrub?.let(seek)
                             scrub = null
                         },
                         onDragCancel = { scrub = null },
@@ -299,6 +328,14 @@ private fun TimeSlider(
                             .clip(RoundedCornerShape(TRACK_RADIUS))
                             .background(PbcTokens.TrackPlayed)
                     )
+                    if (canSeek) {
+                        SliderHead(
+                            fraction = shown,
+                            pointer = pointer,
+                            hoverColor = PbcTokens.BackgroundLvl3,
+                            pressedColor = PbcTokens.BackgroundLvl2,
+                        )
+                    }
                 }
             } else if (!timeshiftAllowed) {
                 Box(
@@ -359,6 +396,9 @@ private fun VolumePopover(
     onVolumeChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val pointer = remember { PointerStates() }
+    // As in the timeline: the gesture handlers outlive recompositions, so call the latest callback.
+    val setVolume by rememberUpdatedState(onVolumeChange)
     Box(
         modifier = modifier
             .height(POPOVER_HEIGHT)
@@ -371,14 +411,15 @@ private fun VolumePopover(
             modifier = Modifier
                 .width(VOLUME_TRACK_WIDTH)
                 .height(SLIDER_HEIGHT)
+                .trackPointer(pointer)
                 .pointerInput(Unit) {
                     detectTapGestures { offset ->
-                        onVolumeChange((offset.x / size.width).coerceIn(0f, 1f))
+                        setVolume((offset.x / size.width).coerceIn(0f, 1f))
                     }
                 }
                 .pointerInput(Unit) {
                     detectHorizontalDragGestures { change, _ ->
-                        onVolumeChange((change.position.x / size.width).coerceIn(0f, 1f))
+                        setVolume((change.position.x / size.width).coerceIn(0f, 1f))
                     }
                 },
             contentAlignment = Alignment.CenterStart,
@@ -397,7 +438,48 @@ private fun VolumePopover(
                     .clip(RoundedCornerShape(TRACK_RADIUS))
                     .background(PbcTokens.PrimaryActive)
             )
+            SliderHead(
+                fraction = volume.coerceIn(0f, 1f),
+                pointer = pointer,
+                hoverColor = PbcTokens.BackgroundLvl3,
+                pressedColor = PbcTokens.BackgroundLvl1,
+            )
         }
+    }
+}
+
+/**
+ * The design's slider head: a 4dp dot on the end of a track's filled part, shown only while the
+ * pointer is over the slider or holding it (UX-Q1). The resting slider has none. The colours differ
+ * per slider, so the caller passes them. Never closer to the start than a dot's width, so it stays
+ * visible on an empty track.
+ */
+@Composable
+private fun SliderHead(
+    fraction: Float,
+    pointer: PointerStates,
+    hoverColor: Color,
+    pressedColor: Color,
+) {
+    val color = when {
+        pointer.pressed -> pressedColor
+        pointer.hovered -> hoverColor
+        else -> return
+    }
+    Box(
+        modifier = Modifier
+            .widthIn(min = TRACK_HEIGHT)
+            .fillMaxWidth(fraction)
+            .height(TRACK_HEIGHT),
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        Box(
+            Modifier
+                .padding(end = HEAD_INSET)
+                .size(HEAD_SIZE)
+                .clip(CircleShape)
+                .background(color)
+        )
     }
 }
 
@@ -423,9 +505,17 @@ private val TRACK_RADIUS = 99.dp
 private val TRACK_GAP = 6.dp
 private val THUMB_WIDTH = 4.dp
 private val THUMB_RADIUS = 30.dp
+// Slider head: a 4dp dot centred in a 6dp square at the end of the filled track.
+private val HEAD_SIZE = 4.dp
+private val HEAD_INSET = 1.dp
 private val POPOVER_HEIGHT = 52.dp
 /** How much of the popover sits under the panel's lower edge. */
 private val POPOVER_TUCK = 16.dp
+/**
+ * How far the volume popover hangs below the panel. It takes no layout space, so a host that puts
+ * the panel near an edge must leave at least this much room beyond it.
+ */
+val VOLUME_POPOVER_OVERHANG = POPOVER_HEIGHT - POPOVER_TUCK
 private val POPOVER_INSET = 16.dp
 private val POPOVER_RADIUS = 40.dp
 private val POPOVER_PADDING_H = 16.dp
@@ -455,7 +545,7 @@ private fun PreviewPanel(
             volume = 0.2f,
             onVolumeChange = {},
             onBack = {}, onPlayPause = {}, onRewind = {}, onForward = {}, onSeek = {},
-            onCaptions = {}, onLanguage = {},
+            onCaptions = {}, onLanguage = {}, onVolume = {},
             isLive = isLive,
             timeshiftAllowed = timeshiftAllowed,
             atLiveEdge = atLiveEdge,

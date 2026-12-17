@@ -7,8 +7,8 @@ import com.ybvr.sdk.common.StereoMode as SdkStereoMode
 /**
  * How a camera is staged in the scene — the Meta compositor layer its pixels go to.
  *
- * On the immersive side the compositor does the projecting, so unlike the 2D player there is no
- * `ImmersiveRenderer` in the pipeline: the decoded frame goes straight onto a layer shaped for it.
+ * The compositor does the projecting, so unlike the mobile app there is no `ImmersiveRenderer` in
+ * the pipeline: the decoded frame goes straight onto a layer shaped for it.
  */
 enum class VideoStage {
     /** A screen in the room: flat content. */

@@ -9,14 +9,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 
 /**
@@ -54,6 +60,37 @@ fun Modifier.pbcClickable(
             onClick = onClick,
         )
 }
+
+/**
+ * What the pointer is doing to a control that is not a plain click target, such as a slider:
+ * whether the ray is over it ([hovered]) and whether it is held down on it ([pressed]). Kept up to
+ * date by [trackPointer].
+ */
+@Stable
+class PointerStates {
+    var hovered by mutableStateOf(false)
+        internal set
+    var pressed by mutableStateOf(false)
+        internal set
+}
+
+/**
+ * Keeps [states] up to date from the pointer events that reach this element. Observes them on the
+ * [PointerEventPass.Initial] pass without consuming them, so the element's own gestures still run.
+ */
+fun Modifier.trackPointer(states: PointerStates): Modifier =
+    this.pointerInput(states) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                when (event.type) {
+                    PointerEventType.Enter, PointerEventType.Move -> states.hovered = true
+                    PointerEventType.Exit -> states.hovered = false
+                }
+                states.pressed = event.changes.any { it.pressed }
+            }
+        }
+    }
 
 /**
  * The design's `Button_Icon`: a 40dp circular target holding a 24dp glyph.

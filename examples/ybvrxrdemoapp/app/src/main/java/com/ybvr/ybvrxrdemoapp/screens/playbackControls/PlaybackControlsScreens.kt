@@ -168,6 +168,36 @@ private fun PreviewPanel() {
     Box(Modifier.padding(20.dp)) { PlaybackControlsPanel() }
 }
 
+@Preview(name = "Panel — live, no timeshift", widthDp = 680, backgroundColor = 0xFF14100E, showBackground = true)
+@Composable
+private fun PreviewPanelLiveEdgeOnly() {
+    Box(Modifier.padding(20.dp)) {
+        PlaybackControlsPanel(showVolumeSlider = false, isPlaying = true, isLive = true)
+    }
+}
+
+@Preview(name = "Panel — live, timeshift, behind the edge", widthDp = 680, backgroundColor = 0xFF14100E, showBackground = true)
+@Composable
+private fun PreviewPanelLiveTimeshift() {
+    Box(Modifier.padding(20.dp)) {
+        PlaybackControlsPanel(
+            showVolumeSlider = false, isPlaying = true, currentTime = "12:23", progress = 0.8f,
+            isLive = true, timeshiftAllowed = true, atLiveEdge = false,
+        )
+    }
+}
+
+@Preview(name = "Panel — continuous live, timeshift", widthDp = 680, backgroundColor = 0xFF14100E, showBackground = true)
+@Composable
+private fun PreviewPanelContinuousLive() {
+    Box(Modifier.padding(20.dp)) {
+        PlaybackControlsPanel(
+            showVolumeSlider = false, isPlaying = true, progress = 0.999f,
+            isLive = true, timeshiftAllowed = true, isContinuousLive = true,
+        )
+    }
+}
+
 @Preview(name = "Toggle bar", widthDp = 680, backgroundColor = 0xFF14100E, showBackground = true)
 @Composable
 private fun PreviewToggleBar() {

@@ -61,7 +61,34 @@ data class Video(
     val startEpoch: BigInteger? = null,
     val config: String? = null,
     val url: String? = null,
-    val additionalMetadata: List<Any>? = null
+    val additionalMetadata: List<Any>? = null,
+    /**
+     * Whether a live stream may be seeked within its DVR window.
+     *
+     * Content metadata, not a property the SDK reports: there is no seekability or live-edge API
+     * to read, so the catalogue states it. Ignored unless [isLive] is true. When false, a live
+     * stream is edge-only — the transport controls and the scrubber lock, and no time is shown.
+     */
+    val allowsTimeshift: Boolean? = null,
+    /**
+     * How the content is presented: `"immersive"`, `"single-view"` or `"multiview"`. Not shown on
+     * the library cards: library tags were dropped (UX-M12).
+     *
+     * Catalogue metadata. The real projection is only known once signaling resolves and a renderer
+     * is chosen — which happens after the viewer has already picked something — so the library
+     * cannot derive it and the catalogue states it instead.
+     */
+    val contentType: String? = null,
+    /**
+     * Whether a live stream runs continuously rather than being a bounded event.
+     *
+     * A match or a session has a start, so "how far in are we" means something and the player
+     * shows the elapsed time. A channel that simply runs has no such reference point, so the
+     * elapsed label is omitted. Ignored unless [isLive] is true; absent is treated as an event.
+     *
+     * Catalogue metadata — the SDK reports nothing equivalent.
+     */
+    val isContinuousLive: Boolean? = null
 ): Serializable {
     constructor(video: Video) : this(
         video.videoIndex,
@@ -105,7 +132,10 @@ data class Video(
         video.startEpoch,
         video.config,
         video.url,
-        video.additionalMetadata
+        video.additionalMetadata,
+        video.allowsTimeshift,
+        video.contentType,
+        video.isContinuousLive
     )
     fun isPremiumContent() : Boolean{
         return this.visibility.equals("Blocked", ignoreCase = true)

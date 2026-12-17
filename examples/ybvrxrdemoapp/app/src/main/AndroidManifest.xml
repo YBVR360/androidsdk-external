@@ -17,8 +17,12 @@
         <property
             android:name="android.window.PROPERTY_XR_ACTIVITY_START_MODE"
             android:value="XR_ACTIVITY_START_MODE_HOME_SPACE_MANAGED" />
+        <!-- configChanges: entering and leaving Full Space, and resizing the Home Space panel,
+             change the window's size. Recreating the activity then would rebuild the player
+             mid-playback; Compose relayouts instead. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|keyboardHidden|keyboard|navigation|uiMode"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.YBVRAndroidSDK">

@@ -43,6 +43,8 @@ enum class PbcIcon(@param:DrawableRes val res: Int) {
     ClosedCaptionsFilled(R.drawable.ic_closed_captions_filled),
     Globe(R.drawable.ic_globe),
     Multiview(R.drawable.ic_multiview),
+    SidePanelOpen(R.drawable.ic_side_panel_open),
+    SidePanelClose(R.drawable.ic_side_panel_close),
     Immersive(R.drawable.ic_immersive),
     Screen(R.drawable.ic_screen),
     Location(R.drawable.ic_location),

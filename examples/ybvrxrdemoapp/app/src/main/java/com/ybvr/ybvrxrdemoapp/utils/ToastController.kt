@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.MutableLiveData
+import com.ybvr.ybvrxrdemoapp.screens.playbackControls.PbcTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -66,6 +67,15 @@ class ToastController constructor(private val scope: CoroutineScope) {
             }
         }
     }
+
+    /** The notice shown over the library when a video could not be loaded and its player closed. */
+    fun showVideoLoadError() = showToast(
+        message = "The video could not be loaded.",
+        backgroundColor = PbcTokens.ToastBackground,
+        positionInScreen = 4, // bottom centre
+        duration = 3000L,
+        widthPercentageOfToast = 0.5f,
+    )
 }
 
 /**

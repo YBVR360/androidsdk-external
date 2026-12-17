@@ -43,15 +43,10 @@ enum class PbcIcon(@param:DrawableRes val res: Int) {
     ClosedCaptionsFilled(R.drawable.ic_closed_captions_filled),
     Globe(R.drawable.ic_globe),
     Multiview(R.drawable.ic_multiview),
-    Immersive(R.drawable.ic_immersive),
-    Screen(R.drawable.ic_screen),
-    Location(R.drawable.ic_location),
     CameraLocation(R.drawable.ic_camera_location),
     Check(R.drawable.ic_check),
     Camera(R.drawable.ic_camera),
-    CameraLive(R.drawable.ic_camera_live),
-    Recenter(R.drawable.ic_recenter),
-    Loading(R.drawable.ic_loading);
+    CameraLive(R.drawable.ic_camera_live);
 
     /** `true` when the glyph carries a colour of its own that a tint would destroy. */
     val isMultiColor: Boolean get() = this == CameraLive

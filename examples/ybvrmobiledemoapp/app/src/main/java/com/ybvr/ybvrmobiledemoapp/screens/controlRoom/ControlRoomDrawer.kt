@@ -16,12 +16,14 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,9 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,6 +45,7 @@ import com.ybvr.sdk.common.Camera
 import com.ybvr.sdk.common.PlayerHandle
 import com.ybvr.sdk.common.YbResult
 import com.ybvr.sdk.core.YbVideo
+import com.ybvr.ybvrmobiledemoapp.R
 import com.ybvr.ybvrmobiledemoapp.screens.playbackControls.PbcIcon
 import com.ybvr.ybvrmobiledemoapp.screens.playbackControls.PbcIconImage
 import com.ybvr.ybvrmobiledemoapp.screens.playbackControls.PbcLabelLarge
@@ -105,8 +109,11 @@ fun ControlRoomDrawer(
         label = "controlRoomDrawerWidth",
     )
 
-    Row(modifier = modifier.fillMaxHeight().width(width)) {
-        // Rail: the always-visible grab edge, with a chevron pointing the way it will move.
+    // Clipped: the tiles below are laid out at full width from the start and the animated width
+    // reveals them, rather than squeezing them.
+    Row(modifier = modifier.fillMaxHeight().width(width).clipToBounds()) {
+        // Rail: the always-visible grab edge, with the design's side-panel open or close icon
+        // (UX-M2).
         Box(
             modifier = Modifier
                 .fillMaxHeight()
@@ -116,16 +123,19 @@ fun ControlRoomDrawer(
             contentAlignment = Alignment.Center,
         ) {
             PbcIconImage(
-                icon = PbcIcon.Back,
+                icon = if (expanded) PbcIcon.SidePanelClose else PbcIcon.SidePanelOpen,
                 tint = PbcTokens.TitleOnBackground,
-                modifier = Modifier.rotate(if (expanded) 180f else 0f),
             )
         }
 
         if (expanded) {
+            // Fixed at TILES_W whatever room the animating drawer gives it. Squeezed to that room
+            // instead, every tile's TextureView would be resized on each frame of the animation,
+            // and every resize re-registers its surface with the renderer.
             Column(
                 modifier = Modifier
                     .fillMaxHeight()
+                    .wrapContentWidth(align = Alignment.Start, unbounded = true)
                     .width(TILES_W)
                     .background(PbcTokens.BackgroundLvl1)
                     .verticalScroll(rememberScrollState()),
@@ -161,13 +171,16 @@ fun ControlRoomDrawer(
  *
  * A [TextureView] is an ordinary view: it renders into the window like any other, so Compose
  * content layered over it composites normally and no z-ordering games are needed. The cost is an
- * extra copy per frame, which is irrelevant at the 320x180 these thumbnails decode to — and the
- * main video keeps its SurfaceView, where the efficiency actually matters and nothing is drawn
- * inside its bounds.
+ * extra copy per frame, which is irrelevant at thumbnail size — and the main video keeps its
+ * SurfaceView, where the efficiency actually matters and nothing is drawn inside its bounds.
  *
- * The buffer is pinned to [MINI_PX_W] x [MINI_PX_H] via
- * [SurfaceTexture.setDefaultBufferSize] to match the renderer's `glViewport` for a mini crop — the
- * size the tile is drawn at is independent of it.
+ * ## Why the buffer is the size of the view
+ *
+ * The renderer's `glViewport` is the size given to `setOutputSurface`, so that has to match the
+ * buffer. Do not pin the buffer to another size with [SurfaceTexture.setDefaultBufferSize]: coming
+ * back from the background, a [TextureView] rebuilds its layer around the same texture and resets
+ * the buffer to the view's size, without calling any listener. A pinned size is lost, and the
+ * picture is drawn into one corner of the larger buffer.
  */
 @Composable
 private fun ControlRoomTile(
@@ -195,10 +208,8 @@ private fun ControlRoomTile(
                         override fun onSurfaceTextureAvailable(
                             texture: SurfaceTexture, width: Int, height: Int,
                         ) {
-                            texture.setDefaultBufferSize(MINI_PX_W, MINI_PX_H)
                             val s = Surface(texture).also { surface = it }
-                            val result =
-                                YbVideo.setOutputSurface(handle, s, MINI_PX_W, MINI_PX_H, key)
+                            val result = YbVideo.setOutputSurface(handle, s, width, height, key)
                             if (result != YbResult.SUCCESS) {
                                 Log.w(TAG, "setOutputSurface($key): $result")
                             }
@@ -208,9 +219,8 @@ private fun ControlRoomTile(
                         override fun onSurfaceTextureSizeChanged(
                             texture: SurfaceTexture, width: Int, height: Int,
                         ) {
-                            // The buffer stays pinned to the renderer's viewport; only the on-screen
-                            // size changed, which the view scales for us.
-                            texture.setDefaultBufferSize(MINI_PX_W, MINI_PX_H)
+                            // Registering the same key again is how a resize is signalled.
+                            surface?.let { YbVideo.setOutputSurface(handle, it, width, height, key) }
                         }
 
                         override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
@@ -249,16 +259,25 @@ private fun ControlRoomTile(
                 .padding(bottom = LABEL_BOTTOM_PADDING),
         )
 
+        // Active camera (Figma node 769:8816): a white stroke and a pin badge top-left, as in
+        // the XR app, instead of the bottom underline (UX-M3).
         if (selected) {
-            Box(Modifier.fillMaxSize().border(2.dp, PbcTokens.PrimaryActive))
+            Box(Modifier.fillMaxSize().border(SELECTED_STROKE, Color.White))
             Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = UNDERLINE_BOTTOM_PADDING)
-                    .width(UNDERLINE_W)
-                    .height(UNDERLINE_H)
-                    .background(PbcTokens.PrimaryActive)
-            )
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(PIN_INSET)
+                    .size(PIN_BADGE)
+                    .background(Color.White, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_pin),
+                    contentDescription = "Active camera",
+                    tint = Color.Black,
+                    modifier = Modifier.size(PIN_ICON),
+                )
+            }
         }
     }
 }
@@ -276,14 +295,8 @@ val DRAWER_EXPANDED_W = RAIL_W + TILES_W
 
 private val TILE_GAP = 0.dp
 private val LABEL_BOTTOM_PADDING = 26.dp
-private val UNDERLINE_BOTTOM_PADDING = 21.dp
-private val UNDERLINE_W = 96.dp
-private val UNDERLINE_H = 4.dp
+private val SELECTED_STROKE = 3.dp
+private val PIN_INSET = 8.dp
+private val PIN_BADGE = 32.dp
+private val PIN_ICON = 19.2.dp
 private const val RAIL_ALPHA = 0.85f
-
-/**
- * Surface pixel size for a mini crop, matching the renderer's `glViewport` for a miniscreen
- * region. Independent of how large the tile is drawn.
- */
-private const val MINI_PX_W = 320
-private const val MINI_PX_H = 180

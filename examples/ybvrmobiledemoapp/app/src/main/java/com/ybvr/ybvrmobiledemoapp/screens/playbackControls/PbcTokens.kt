@@ -51,6 +51,9 @@ object PbcTokens {
      */
     val StateDisabled = Color(0x1FFFFFFF)
 
+    /** `color-usage/states/pressing` — white at 32%, laid over a control while pressed. */
+    val StatePressed = Color(0x52FFFFFF)
+
     /**
      * `color-usage/semantic/live` — the live indicator, and the timeline on a live stream.
      *
@@ -78,6 +81,8 @@ object PbcTokens {
     val SecondaryContainer = Color(0xFF4A4458)      // M3/sys/dark/secondary-container
     val PinFrameBackground = Color(0xFF1E1C22)      // customizable/background/2-low
     val RecordDot = Color(0xFFFF1405)               // live/record indicator on the selected pin
+    /** Toasts and notices: darker than the library background and its cards, so they stand out. */
+    val ToastBackground = Color(0xFF0B0A0D)
 }
 
 /**
@@ -104,7 +109,8 @@ val PbcMapCaption = TextStyle(
 )
 
 /**
- * Title Large — Roboto SemiBold 26sp / 32 line-height. The video title in the player's top bar.
+ * Title Large — Roboto SemiBold 18sp / 24 line-height. The video title in the player's top bar,
+ * stepped down from 26sp so the header sits small in the corner (UX-M5).
  *
  * **Weight caveat:** `res/font` bundles Roboto Regular, Medium and Bold only — there is no
  * SemiBold (600) face, so Compose's font matching resolves 600 to Bold (700) and this renders
@@ -114,19 +120,19 @@ val PbcMapCaption = TextStyle(
 val PbcTitleLarge = TextStyle(
     fontFamily = Roboto,
     fontWeight = FontWeight.SemiBold,
-    fontSize = 26.sp,
-    lineHeight = 32.sp,
+    fontSize = 18.sp,
+    lineHeight = 24.sp,
     letterSpacing = 0.sp,
 )
 
 /**
- * Title Medium — Roboto SemiBold 22sp / 28 line-height. The active camera name under the video
- * title. Same SemiBold caveat as [PbcTitleLarge].
+ * Title Medium — Roboto SemiBold 14sp / 20 line-height. The active camera name under the video
+ * title, stepped down from 22sp with it (UX-M5). Same SemiBold caveat as [PbcTitleLarge].
  */
 val PbcTitleMedium = TextStyle(
     fontFamily = Roboto,
     fontWeight = FontWeight.SemiBold,
-    fontSize = 22.sp,
-    lineHeight = 28.sp,
+    fontSize = 14.sp,
+    lineHeight = 20.sp,
     letterSpacing = 0.15.sp,
 )

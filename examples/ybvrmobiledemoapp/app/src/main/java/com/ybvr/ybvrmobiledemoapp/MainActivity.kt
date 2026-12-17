@@ -13,6 +13,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -124,18 +125,24 @@ class MainActivity : ComponentActivity() {
         window.statusBarColor = colorPrimary.toArgb()
     }
 
+    /**
+     * Shows or hides the status bar once when the calling screen enters, not on every
+     * recomposition: the library stays composed while the player opens over it, and re-showing the
+     * bar from there undid the player's hiding it.
+     */
     @Composable
     fun ToggleStatusBar(isStatusBarShown: Boolean) {
-        val windowInsetsController =
-            WindowCompat.getInsetsController(window, window.decorView)
-        // Configure the behavior of the hidden system bars.
-        windowInsetsController.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        if (isStatusBarShown) {
-            windowInsetsController.show(WindowInsetsCompat.Type.statusBars())
-
-        } else {
-            windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
+        LaunchedEffect(isStatusBarShown) {
+            val windowInsetsController =
+                WindowCompat.getInsetsController(window, window.decorView)
+            // Configure the behavior of the hidden system bars.
+            windowInsetsController.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (isStatusBarShown) {
+                windowInsetsController.show(WindowInsetsCompat.Type.statusBars())
+            } else {
+                windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
+            }
         }
     }
 

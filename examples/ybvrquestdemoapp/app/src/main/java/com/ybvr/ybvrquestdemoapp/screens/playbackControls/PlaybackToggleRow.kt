@@ -17,19 +17,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
-/**
- * The switch between the two ways this app presents a video, as a toggle-row entry: the label and
- * glyph say where the toggle *goes*, so the 2D player shows "Immersive" and the immersive
- * controls show "2D".
- */
-data class ModeSwitch(val label: String, val icon: PbcIcon, val onClick: () -> Unit)
+/** A momentary toggle-row entry beside Camera Map, such as the opening screen's Back. */
+data class ToggleAction(val label: String, val icon: PbcIcon, val onClick: () -> Unit)
 
 /**
  * The pill of toggles that sits above the control panel (Figma `Action Bar`).
  *
- * **Camera Map** reveals the viewpoint map and **Recenter** returns the immersive view to centre;
- * each is hidden when the stream has nothing for it to do. [modeSwitch] — Quest-only — moves the
- * video between the 2D window and the immersive scene. The row disappears when none applies.
+ * **Camera Map** reveals the viewpoint map, and is hidden when the stream has only one viewpoint.
+ * [action], when given, follows it. The row disappears when neither applies. There is no Recenter
+ * chip: the controller's system recenter re-places the scene.
  */
 @Composable
 fun PlaybackToggleRow(
@@ -37,11 +33,9 @@ fun PlaybackToggleRow(
     showCameraMap: Boolean = false,
     cameraMapSelected: Boolean = false,
     onCameraMap: () -> Unit = {},
-    showRecenter: Boolean = false,
-    onRecenter: () -> Unit = {},
-    modeSwitch: ModeSwitch? = null,
+    action: ToggleAction? = null,
 ) {
-    if (!showCameraMap && !showRecenter && modeSwitch == null) return
+    if (!showCameraMap && action == null) return
 
     Row(
         modifier = modifier
@@ -60,22 +54,12 @@ fun PlaybackToggleRow(
                 onClick = onCameraMap,
             )
         }
-        if (showRecenter) {
-            // Recenter is a momentary action, not a mode, so it never renders as selected.
+        if (action != null) {
             Toggle(
-                label = "Recenter",
-                icon = PbcIcon.Recenter,
+                label = action.label,
+                icon = action.icon,
                 selected = false,
-                onClick = onRecenter,
-            )
-        }
-        if (modeSwitch != null) {
-            // Momentary too: pressing it leaves this presentation altogether.
-            Toggle(
-                label = modeSwitch.label,
-                icon = modeSwitch.icon,
-                selected = false,
-                onClick = modeSwitch.onClick,
+                onClick = action.onClick,
             )
         }
     }
@@ -132,8 +116,6 @@ private fun PlaybackToggleRowPreview() {
         PlaybackToggleRow(
             showCameraMap = true,
             cameraMapSelected = true,
-            showRecenter = true,
-            modeSwitch = ModeSwitch("Immersive", PbcIcon.Immersive) {},
         )
     }
 }

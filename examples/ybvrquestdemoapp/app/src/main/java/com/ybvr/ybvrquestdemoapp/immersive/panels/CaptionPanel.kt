@@ -30,8 +30,8 @@ import com.ybvr.ybvrquestdemoapp.ui.theme.Roboto
 /**
  * Subtitles for the immersive scene.
  *
- * In the 2D window `YbVideoView` draws cues itself; a compositor layer has no such overlay, so the
- * cue text comes from `YbVideo.addSubtitleListener` (see [ImmersiveViewModel.captionText]) and is
+ * A compositor layer has no subtitle overlay of its own (as `YbVideoView` has), so the cue text
+ * comes from `YbVideo.addSubtitleListener` (see [ImmersiveViewModel.captionText]) and is
  * drawn here, on its own panel so it stays up while the controls hide. Not in the design: plain
  * white text on a translucent black box, the conventional subtitle treatment.
  */

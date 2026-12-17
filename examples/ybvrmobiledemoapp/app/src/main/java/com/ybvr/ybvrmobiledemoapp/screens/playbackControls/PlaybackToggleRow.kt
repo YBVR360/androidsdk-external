@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
  * Two toggles: **Camera Map**, which reveals the viewpoint map, and **Recenter**, which returns the
  * immersive view to centre. Each is hidden when the stream has nothing for it to do, and the row
  * disappears entirely when neither applies — a flat single-camera clip shows no pill at all.
+ * Recenter is disabled while the view is already centred ([recenterEnabled]).
  */
 @Composable
 fun PlaybackToggleRow(
@@ -32,6 +33,7 @@ fun PlaybackToggleRow(
     cameraMapSelected: Boolean = false,
     onCameraMap: () -> Unit = {},
     showRecenter: Boolean = false,
+    recenterEnabled: Boolean = true,
     onRecenter: () -> Unit = {},
 ) {
     if (!showCameraMap && !showRecenter) return
@@ -59,6 +61,7 @@ fun PlaybackToggleRow(
                 label = "Recenter",
                 icon = PbcIcon.Recenter,
                 selected = false,
+                enabled = recenterEnabled,
                 onClick = onRecenter,
             )
         }
@@ -67,7 +70,8 @@ fun PlaybackToggleRow(
 
 /**
  * One toggle chip. Selected is a filled surface with dark text; unselected is an outline with
- * light text — the only two states.
+ * light text. Disabled dims the outline and content to [PbcTokens.StateDisabled] and stops taking
+ * taps, as the bar's icon buttons do.
  */
 @Composable
 private fun Toggle(
@@ -75,6 +79,7 @@ private fun Toggle(
     icon: PbcIcon,
     selected: Boolean,
     onClick: () -> Unit,
+    enabled: Boolean = true,
 ) {
     val shape = RoundedCornerShape(TOGGLE_RADIUS)
     Row(
@@ -83,15 +88,21 @@ private fun Toggle(
             .clip(shape)
             .then(
                 if (selected) Modifier.background(PbcTokens.PrimaryActive)
-                else Modifier.border(BorderStroke(1.dp, PbcTokens.PrimaryStroke), shape)
+                else Modifier.border(
+                    BorderStroke(1.dp, if (enabled) PbcTokens.PrimaryStroke else PbcTokens.StateDisabled),
+                    shape,
+                )
             )
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = TOGGLE_PADDING_H, vertical = TOGGLE_PADDING_V),
         horizontalArrangement = Arrangement.spacedBy(CONTENT_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val contentColor =
-            if (selected) PbcTokens.TitleOnPrimary else PbcTokens.TitleOnBackground
+        val contentColor = when {
+            !enabled -> PbcTokens.StateDisabled
+            selected -> PbcTokens.TitleOnPrimary
+            else -> PbcTokens.TitleOnBackground
+        }
         PbcIconImage(icon, tint = contentColor)
         Text(label, style = PbcLabelLarge, color = contentColor)
     }
@@ -99,8 +110,8 @@ private fun Toggle(
 
 // ── Layout constants ──────────────────────────────────────────────────────────
 
-private val ROW_HEIGHT = 48.dp
-private val ROW_PADDING = 8.dp
+private val ROW_HEIGHT = 44.dp
+private val ROW_PADDING = 6.dp
 private val ROW_RADIUS = 99.dp
 private val TOGGLE_GAP = 8.dp
 private val TOGGLE_HEIGHT = 32.dp
@@ -125,6 +136,6 @@ private fun PlaybackToggleRowPreview() {
 @Composable
 private fun PlaybackToggleRowRecenterOnlyPreview() {
     Box(Modifier.padding(16.dp)) {
-        PlaybackToggleRow(showRecenter = true)
+        PlaybackToggleRow(showRecenter = true, recenterEnabled = false)
     }
 }

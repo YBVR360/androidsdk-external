@@ -29,13 +29,10 @@ import com.ybvr.ybvrquestdemoapp.screens.playbackControls.PbcTokens
 /**
  * The content selector (Figma `Video Library`, Meta Quest section): a titled grid of [VideoCard]s.
  *
- * Takes the list and a selection callback rather than a `NavController`, so the same composable
- * serves the 2D window — where selecting navigates to the player — and the immersive library
- * panel, where it opens a compositor stage instead.
+ * Takes the list and a selection callback; the immersive library panel opens a compositor stage
+ * for the selected video.
  *
  * @param columns how many cards sit side by side.
- * @param overlay drawn over the top-right corner of the library; the 2D side puts its switch to
- *   the immersive scene there.
  */
 @Composable
 fun VideoLibrary(
@@ -43,7 +40,6 @@ fun VideoLibrary(
     onSelect: (Video) -> Unit,
     columns: Int,
     modifier: Modifier = Modifier,
-    overlay: @Composable (Modifier) -> Unit = {},
 ) {
     Box(
         modifier = modifier
@@ -78,8 +74,6 @@ fun VideoLibrary(
                 .height(FADE_HEIGHT)
                 .background(Brush.verticalGradient(listOf(Color.Transparent, FADE_COLOR)))
         )
-
-        overlay(Modifier.align(Alignment.TopEnd).padding(OVERLAY_INSET))
     }
 }
 
@@ -114,7 +108,6 @@ private fun LibraryHeader() {
 val LIBRARY_WIDTH = 1120.dp
 private val GRID_INSET = 32.dp
 private val GRID_GAP = 24.dp
-private val OVERLAY_INSET = 24.dp
 private val FADE_HEIGHT = 65.dp
 /** Black at the gradient's 80% opacity, cut off where the 65dp band ends its 88dp ramp. */
 private val FADE_COLOR = Color.Black.copy(alpha = 0.8f * 65f / 88.36f)

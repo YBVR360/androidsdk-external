@@ -18,6 +18,7 @@ Gradle, AGP, and Kotlin are pinned in the build files and provisioned on sync â€
 ## 2. Android SDK components (SDK Manager)
 
 - **SDK Platform 36**
+- **SDK Platform 30**, **NDK 27.0.12077973** and **CMake 3.22.1**, for the `exoplayer2` build (tick *Show Package Details* in *SDK Tools* to pick versions)
 - **Android XR system image** (for the emulator)
 
 ## 3. Get the code
@@ -26,7 +27,7 @@ Gradle, AGP, and Kotlin are pinned in the build files and provisioned on sync â€
 git clone --recurse-submodules git@github.com:YBVR360/androidsdk.git
 ```
 
-Open the **`androidsdk/YBVRAndroidSDK`** folder (the Gradle root) and let the sync finish. The ExoPlayer decode engine ships as prebuilt AARs in `ybvrdemoapp/libs/`, so you don't build the submodule.
+Open the **`androidsdk/YBVRAndroidSDK`** folder (the Gradle root) and let the sync finish. The ExoPlayer decode engine is the `exoplayer2` submodule, which Gradle builds automatically as an included build, so there is nothing to publish first.
 
 ## 4. Run
 

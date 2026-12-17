@@ -4,6 +4,11 @@ import android.content.Context
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.ybvr.sdk.common.PlayerHandle
 import com.ybvr.sdk.core.rendering.ImmersiveCamera
 import com.ybvr.sdk.core.YbVideo
@@ -34,9 +39,9 @@ import kotlin.math.abs
  * [YbVideo.UpdateRotation] has to be fed the same angles: it drives viewport-adaptive quality, and
  * — more sharply — a `SwitchCamera` on an OTT stream only *commits* when the viewport-change
  * reporter closes, which this feed drives. Without it a pending switch is cancelled after roughly
- * ten seconds and reverts. So this class keeps a parallel copy of the angles it hands the camera.
+ * five seconds and reverts. So this class keeps a parallel copy of the angles it hands the camera.
  *
- * Keeping that copy honest takes two things the immersive-renderer guide's sketch leaves out:
+ * Keeping that copy honest takes two things a minimal touch handler leaves out:
  *
  * - **Inertia.** After a fling the camera keeps rotating on its own, so a mirror that only tracked
  *   touch deltas would be permanently wrong by the whole coasting distance — and the error
@@ -64,6 +69,23 @@ class ImmersiveTouchController(
     /** `true` while a fling is still coasting, so the host knows to keep calling [tickInertia]. */
     val isSettling: Boolean get() = yawVelocity != 0f || pitchVelocity != 0f
 
+    /**
+     * `true` while the view is at centre, not coasting, and at the default zoom: the state
+     * [recenter] returns to. Compose state, so the Recenter control can disable itself when there
+     * is nothing to undo.
+     */
+    var isCentered by mutableStateOf(true)
+        private set
+
+    /**
+     * Whether [stepTurn] can still turn left / right: always on 360° content, `false` at the edge
+     * of the ±90° yaw span on 180°. Compose state, so the step-turn buttons disable themselves.
+     */
+    var canTurnLeft by mutableStateOf(true)
+        private set
+    var canTurnRight by mutableStateOf(true)
+        private set
+
     // ── Gesture detection ───────────────────────────────────────────────────────
 
     private val gestureDetector = GestureDetector(
@@ -72,7 +94,11 @@ class ImmersiveTouchController(
             // Must return true, or onScroll / onFling are never delivered.
             override fun onDown(e: MotionEvent) = true
 
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+            // On the tap itself, not onSingleTapConfirmed: that one waits out the double-tap
+            // timeout, and two quick taps then counted as a double tap, which does nothing here,
+            // so neither toggled the controls (APP-7). Double-tap detection is off (below), so
+            // every tap arrives here, immediately. Drags, flings and long presses do not.
+            override fun onSingleTapUp(e: MotionEvent): Boolean {
                 onTap()
                 return true
             }
@@ -83,7 +109,9 @@ class ImmersiveTouchController(
             ): Boolean {
                 // onScroll reports "last minus current", so a rightward drag gives a negative
                 // distanceX. Negating it makes a rightward drag a positive (rightward) yaw.
-                pan(-distanceX * SENSITIVITY, distanceY * SENSITIVITY)
+                // Vertically the picture follows the finger, as in common 180° players: a drag
+                // down (negative distanceY) tilts the view up (UX-M8).
+                pan(-distanceX * SENSITIVITY, -distanceY * SENSITIVITY)
                 return true
             }
 
@@ -92,15 +120,17 @@ class ImmersiveTouchController(
                 velocityX: Float, velocityY: Float,
             ): Boolean {
                 val c = camera ?: return false
-                // px/s -> degrees/frame at 60fps. velocityY is negated for the same reason
-                // distanceY is not: screen y grows downward, pitch grows upward.
+                // px/s -> degrees/frame at 60fps. Velocity runs the opposite way to onScroll's
+                // distances, so the signs flip relative to pan above: a downward fling
+                // (positive velocityY) tilts the view up, as a downward drag does.
                 yawVelocity = velocityX * FLING_SCALE
-                pitchVelocity = -velocityY * FLING_SCALE
+                pitchVelocity = velocityY * FLING_SCALE
                 c.onFling(yawVelocity, pitchVelocity)
+                updateCentered()
                 return true
             }
         },
-    )
+    ).apply { setOnDoubleTapListener(null) }
 
     private val scaleDetector = ScaleGestureDetector(
         context,
@@ -111,6 +141,7 @@ class ImmersiveTouchController(
                 fovDegrees = (fovDegrees / detector.scaleFactor)
                     .coerceIn(ImmersiveCamera.MIN_FOV, ImmersiveCamera.MAX_FOV)
                 c.setZoom(fovDegrees)
+                updateCentered()
                 return true
             }
         },
@@ -131,7 +162,7 @@ class ImmersiveTouchController(
      * should call this about once per frame while [isSettling] is `true`.
      *
      * The decay reproduced here (x0.9 per frame, stopping below 0.05 deg/frame) is the behaviour
-     * the immersive-renderer guide documents for [ImmersiveCamera.onFling]. It is mirrored rather
+     * documented for [ImmersiveCamera.onFling]. It is mirrored rather
      * than queried because the camera exposes no read of its angles; if the SDK ever changes the
      * curve, the reported viewport will lag a fling until this matches again.
      */
@@ -140,22 +171,43 @@ class ImmersiveTouchController(
         accumulate(yawVelocity, pitchVelocity)
         yawVelocity = decay(yawVelocity)
         pitchVelocity = decay(pitchVelocity)
+        updateCentered()
         report()
     }
 
     /**
-     * Returns the view to centre, matching the Recenter control.
+     * Returns the view to where playback started, matching the Recenter control: centred and at
+     * the default zoom, so Recenter is also the way back from a pinch.
      *
-     * [ImmersiveCamera.resetRotation] clears yaw, pitch and inertia. Zoom is deliberately not part
-     * of a recentre — a viewer who has framed a shot keeps that framing.
+     * [ImmersiveCamera.resetRotation] clears yaw, pitch and inertia only, so the zoom is reset
+     * separately.
      */
     fun recenter() {
         camera?.resetRotation()
+        fovDegrees = ImmersiveCamera.DEFAULT_FOV
+        camera?.setZoom(fovDegrees)
         viewYaw = 0f
         viewPitch = 0f
         yawVelocity = 0f
         pitchVelocity = 0f
+        updateCentered()
         report()
+    }
+
+    /**
+     * Turns the view by [STEP_TURN_DEGREES], right when [right] is `true`, for the step-turn
+     * buttons (UX-M9). A right turn is a negative yaw delta: positive yaw moves the picture right,
+     * which reads as looking left. Eased over [STEP_TURN_MS] rather than jumped, so it reads as a
+     * turn; it goes through the same path as a drag, so the reported angle follows. Taps in quick
+     * succession add up. Needs a frame clock: call it from a composition's coroutine scope.
+     */
+    suspend fun stepTurn(right: Boolean) {
+        val target = if (right) -STEP_TURN_DEGREES else STEP_TURN_DEGREES
+        var applied = 0f
+        animate(0f, target, animationSpec = tween(STEP_TURN_MS)) { value, _ ->
+            pan(value - applied, 0f)
+            applied = value
+        }
     }
 
     /**
@@ -166,10 +218,9 @@ class ImmersiveTouchController(
     fun setIs180(is180: Boolean) {
         if (this.is180 == is180) return
         this.is180 = is180
-        if (is180) {
-            viewYaw = viewYaw.coerceIn(-HALF_SPAN, HALF_SPAN)
-            report()
-        }
+        if (is180) viewYaw = viewYaw.coerceIn(-HALF_SPAN, HALF_SPAN)
+        updateCentered()
+        if (is180) report()
     }
 
     /**
@@ -190,6 +241,7 @@ class ImmersiveTouchController(
         val c = camera ?: return
         c.applyYawPitch(yawDelta, pitchDelta)
         accumulate(yawDelta, pitchDelta)
+        updateCentered()
         report()
     }
 
@@ -202,6 +254,15 @@ class ImmersiveTouchController(
     private fun clampYaw(yaw: Float): Float =
         if (is180) yaw.coerceIn(-HALF_SPAN, HALF_SPAN)
         else ((yaw + 180f) % 360f + 360f) % 360f - 180f
+
+    private fun updateCentered() {
+        isCentered = !isSettling &&
+            abs(viewYaw) < CENTRE_TOLERANCE && abs(viewPitch) < CENTRE_TOLERANCE &&
+            abs(fovDegrees - ImmersiveCamera.DEFAULT_FOV) < FOV_TOLERANCE
+        // A right turn lowers yaw (see stepTurn), so the right edge is at -HALF_SPAN.
+        canTurnRight = !is180 || viewYaw > -HALF_SPAN + CENTRE_TOLERANCE
+        canTurnLeft = !is180 || viewYaw < HALF_SPAN - CENTRE_TOLERANCE
+    }
 
     private fun decay(v: Float): Float {
         val next = v * INERTIA_DECAY
@@ -225,5 +286,18 @@ class ImmersiveTouchController(
 
         /** Half the yaw span reachable in 180 content. */
         const val HALF_SPAN = 90f
+
+        /**
+         * Degrees either way that still count as centred, so a drag that ends a hair off centre
+         * does not leave Recenter enabled for a move nobody could see.
+         */
+        const val CENTRE_TOLERANCE = 0.5f
+
+        /** Degrees of field of view either way that still count as the default zoom. */
+        const val FOV_TOLERANCE = 0.5f
+
+        /** One step-turn: the design gives no angle; 30° is the common snap-turn step. */
+        const val STEP_TURN_DEGREES = 30f
+        const val STEP_TURN_MS = 250
     }
 }

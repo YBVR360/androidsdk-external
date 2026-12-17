@@ -1,6 +1,7 @@
 package com.ybvr.ybvrmobiledemoapp.screens.playbackControls
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -21,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,6 +71,10 @@ fun PlaybackControlsBarMobile(
     subtitlesAvailable: Boolean = true,
     /** False when the stream offers no audio track to choose. */
     audioAvailable: Boolean = true,
+    /** True while the subtitles menu is open: the CC button shows as selected. */
+    captionsMenuOpen: Boolean = false,
+    /** True while the audio-language menu is open: the globe button shows as selected. */
+    languageMenuOpen: Boolean = false,
     /** True for a live stream: the total-time label becomes the LIVE pill and the timeline turns red. */
     isLive: Boolean = false,
     /** True when a live stream may be seeked within its DVR window. Meaningless unless [isLive]. */
@@ -87,10 +93,10 @@ fun PlaybackControlsBarMobile(
     // scrubber is locked. Live *with* timeshift behaves exactly as on-demand does.
     val canSeek = !isLive || timeshiftAllowed
 
-    // Elapsed time is shown whenever there is a reference point to count from — always on demand,
-    // and on any live stream that is a bounded event. Only a continuous live stream omits it, and
-    // that is independent of whether the stream can be seeked.
-    val showElapsed = !(isLive && isContinuousLive)
+    // Elapsed time needs a reference point and a position worth knowing: always on demand, and on
+    // a live event that can be seeked. A continuous stream has no start to count from, and an
+    // edge-only one shows no time at all.
+    val showElapsed = !isLive || (timeshiftAllowed && !isContinuousLive)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -98,7 +104,7 @@ fun PlaybackControlsBarMobile(
             .height(BAR_HEIGHT)
             .clip(RoundedCornerShape(FULL_RADIUS))
             .background(PbcTokens.BackgroundLvl1)
-            .padding(BAR_PADDING),
+            .padding(horizontal = BAR_PADDING_H, vertical = BAR_PADDING_V),
         horizontalArrangement = Arrangement.spacedBy(GROUP_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -157,8 +163,14 @@ fun PlaybackControlsBarMobile(
                 if (captionsEnabled) PbcIcon.ClosedCaptionsFilled else PbcIcon.ClosedCaptions,
                 onClick = onCaptions,
                 enabled = subtitlesAvailable,
+                selected = captionsMenuOpen,
             )
-            ButtonIcon(PbcIcon.Globe, onClick = onLanguage, enabled = audioAvailable)
+            ButtonIcon(
+                PbcIcon.Globe,
+                onClick = onLanguage,
+                enabled = audioAvailable,
+                selected = languageMenuOpen,
+            )
         }
     }
 }
@@ -196,6 +208,10 @@ private fun TimeSlider(
     // destination, not a sweep.
     var scrub by remember { mutableStateOf<Float?>(null) }
     val shown = scrub ?: progress.coerceIn(0f, 1f)
+    // The gesture handlers below outlive recompositions (they restart only when canSeek changes),
+    // so they must call the latest onSeek. The first one can come from before the duration was
+    // known, and it ignores every seek.
+    val seek by rememberUpdatedState(onSeek)
 
     Row(
         modifier = modifier,
@@ -221,7 +237,7 @@ private fun TimeSlider(
                 .pointerInput(canSeek) {
                     if (!canSeek) return@pointerInput
                     detectTapGestures { offset ->
-                        onSeek((offset.x / size.width).coerceIn(0f, 1f))
+                        seek((offset.x / size.width).coerceIn(0f, 1f))
                     }
                 }
                 .pointerInput(canSeek) {
@@ -231,7 +247,7 @@ private fun TimeSlider(
                             scrub = (offset.x / size.width).coerceIn(0f, 1f)
                         },
                         onDragEnd = {
-                            scrub?.let(onSeek)
+                            scrub?.let(seek)
                             scrub = null
                         },
                         onDragCancel = { scrub = null },
@@ -292,22 +308,33 @@ private fun TimeSlider(
 /**
  * A 40dp circular tap target holding a 24dp glyph.
  *
- * Disabled dims the glyph to [PbcTokens.StateDisabled] and stops taking taps. The dimming is
- * applied to the content because an icon button has no container fill in its resting state to dim
- * instead.
+ * [selected] fills the circle with [PbcTokens.PrimaryActive] and darkens the glyph — the state a
+ * button takes while the menu it opens is showing, as in the Quest and XR samples. Disabled dims
+ * the glyph to [PbcTokens.StateDisabled] and stops taking taps. The dimming is applied to the
+ * content because an icon button has no container fill in its resting state to dim instead.
  */
 @Composable
-private fun ButtonIcon(icon: PbcIcon, onClick: () -> Unit, enabled: Boolean = true) {
+private fun ButtonIcon(
+    icon: PbcIcon,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    selected: Boolean = false,
+) {
     Box(
         modifier = Modifier
             .size(BUTTON_SIZE)
             .clip(CircleShape)
+            .background(if (selected) PbcTokens.PrimaryActive else Color.Transparent)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         PbcIconImage(
             icon = icon,
-            tint = if (enabled) PbcTokens.TitleOnBackground else PbcTokens.StateDisabled,
+            tint = when {
+                !enabled -> PbcTokens.StateDisabled
+                selected -> PbcTokens.TitleOnPrimary
+                else -> PbcTokens.TitleOnBackground
+            },
         )
     }
 }
@@ -315,8 +342,10 @@ private fun ButtonIcon(icon: PbcIcon, onClick: () -> Unit, enabled: Boolean = tr
 // ── Layout constants ──────────────────────────────────────────────────────────
 
 private val BAR_WIDTH = 968.dp
-private val BAR_HEIGHT = 64.dp
-private val BAR_PADDING = 12.dp
+// 8dp above and below the 40dp buttons: thinner than the original 64dp, same targets (UX-M6).
+private val BAR_HEIGHT = 56.dp
+private val BAR_PADDING_H = 16.dp
+private val BAR_PADDING_V = 8.dp
 private val FULL_RADIUS = 999.dp
 private val GROUP_GAP = 32.dp
 private val BUTTON_GAP = 20.dp

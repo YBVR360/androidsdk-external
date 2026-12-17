@@ -56,13 +56,6 @@
           "version": {
             "requires": "2.14.0"
           }
-        },
-        {
-          "group": "com.ybvr.android.exoplayer",
-          "module": "ybvr-libraries",
-          "version": {
-            "requires": "2.14.0"
-          }
         }
       ],
       "files": [

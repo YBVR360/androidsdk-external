@@ -36,11 +36,10 @@ import com.meta.spatial.toolkit.VideoSurfacePanelRegistration
 import com.meta.spatial.toolkit.Visible
 import com.ybvr.sdk.common.Camera
 import com.ybvr.sdk.common.PlayerHandle
+import com.ybvr.sdk.common.StampCrop
 import com.ybvr.sdk.common.YbResult
 import com.ybvr.sdk.core.YbVideo
 import com.ybvr.ybvrquestdemoapp.R
-import com.ybvr.ybvrquestdemoapp.data.STAMP_CROP_SCALE
-import com.ybvr.ybvrquestdemoapp.data.STAMP_EDGE_FRACTION
 import com.ybvr.ybvrquestdemoapp.immersive.VideoStage
 import com.ybvr.ybvrquestdemoapp.immersive.nextPanelId
 import com.ybvr.ybvrquestdemoapp.immersive.panels.TileCuePanel
@@ -70,10 +69,11 @@ class VideoPanelEntity private constructor(
     private val widthPx: Int,
     private val heightPx: Int,
     /**
-     * Whether to crop the YBVR stamp off the main layer. A compositor layer shows the decoded
-     * frame as it is, so a stamped stream's border of data pixels would otherwise be on screen.
+     * The YBVR stamp crop the main layer starts with, or `null` for an unstamped stream. A
+     * compositor layer shows the decoded frame as it is, so a stamped stream's border of data
+     * pixels would otherwise be on screen. Kept current by [updateStampCrop].
      */
-    private val cropStamp: Boolean,
+    private val stampCrop: StampCrop?,
     /** Invoked once, when every surface has been handed to the SDK and playback can start. */
     private val onReady: () -> Unit,
 ) {
@@ -127,6 +127,15 @@ class VideoPanelEntity private constructor(
     var heightM: Float = 0f
         private set
 
+    /**
+     * Whether the main layer crops the stamp. The control room's main layer is the renderer's blit
+     * of a region inside the mosaic, not the decoded frame, so it carries no stamp.
+     */
+    private val cropsStamp = stampCrop != null && stage != VideoStage.ControlRoom
+
+    /** Re-crops the registered main layer; set once the layer exists. */
+    private var setLayerCrop: ((Crop) -> Unit)? = null
+
     private var mainSurface: Surface? = null
     private val miniscreens = mutableListOf<Miniscreen>()
     private var surfacesRegistered = false
@@ -148,7 +157,13 @@ class VideoPanelEntity private constructor(
      * The camera the main screen shows. Set optimistically on a pick, settled by the host. Compose
      * state: the selected tile's cue follows it.
      */
-    var activeCameraId by mutableIntStateOf(-1)
+    var activeCameraId: Int
+        get() = activeCameraIdState
+        set(value) {
+            activeCameraIdState = value
+            miniscreens.forEach(::updateCue)
+        }
+    private var activeCameraIdState by mutableIntStateOf(-1)
 
     /** Where a miniscreen pick goes. Routed through the host, which may have to rebuild this. */
     var onSelectCamera: ((Int) -> Unit)? = null
@@ -160,13 +175,11 @@ class VideoPanelEntity private constructor(
         val layerStereo = if (stage == VideoStage.ControlRoom) StereoMode.None else stereo
         val aspect = pictureAspect(widthPx, heightPx, layerStereo)
         heightM = if (stage.isScreen) SCREEN_WIDTH_M / aspect else 0f
-        // The control room's main layer is the renderer's blit of a region inside the mosaic, not
-        // the decoded frame, so it carries no stamp.
-        val crop = cropStamp && stage != VideoStage.ControlRoom
         // Cropping shrinks the layer's footprint along with what it samples, so a cropped screen
-        // is registered that much larger and still shows SCREEN_WIDTH_M of picture. A sphere just
-        // loses the cropped sliver of its angular span.
-        val shapeScale = if (crop) STAMP_CROP_SCALE else 1f
+        // is registered that much larger on each axis and still shows SCREEN_WIDTH_M of picture.
+        // A sphere just loses the cropped sliver of its angular span. The shape is frozen here;
+        // a later rendition only moves the crop rect, by a fraction of a percent.
+        val crop = if (cropsStamp) stampCrop ?: StampCrop.NONE else StampCrop.NONE
 
         activity.registerPanel(
             VideoSurfacePanelRegistration(
@@ -178,7 +191,7 @@ class VideoPanelEntity private constructor(
                 },
                 settingsCreator = {
                     MediaPanelSettings(
-                        shape = shapeFor(stage, aspect, shapeScale),
+                        shape = shapeFor(stage, aspect, crop.scaleX, crop.scaleY),
                         display = PixelDisplayOptions(width = widthPx, height = heightPx),
                         rendering = MediaPanelRenderOptions(
                             isDRM = false,
@@ -192,7 +205,12 @@ class VideoPanelEntity private constructor(
                         style = PanelStyleOptions(R.style.PanelAppThemeTransparent),
                     )
                 },
-                panelSetup = { panel, _ -> if (crop) panel.setCrop(STAMP_CROP) },
+                panelSetup = { panel, _ ->
+                    if (cropsStamp) {
+                        setLayerCrop = { panel.setCrop(it) }
+                        panel.setCrop(cropRect(crop))
+                    }
+                },
             )
         )
 
@@ -205,6 +223,16 @@ class VideoPanelEntity private constructor(
             components += Grabbable(true, GrabbableType.PIVOT_Y)
         }
         entity = Entity.create(components)
+    }
+
+    /**
+     * Re-crops the main layer for the rendition being decoded: the stamp border is measured in
+     * pixels, so its share of the frame changes with each ABR rendition. A no-op for an unstamped
+     * stream, a control room, and before the decoder has reported a size.
+     */
+    fun updateStampCrop(crop: StampCrop) {
+        if (!cropsStamp || crop.width <= 0 || crop.height <= 0) return
+        setLayerCrop?.invoke(cropRect(crop))
     }
 
     // ── Miniscreens ──────────────────────────────────────────────────────────────
@@ -225,6 +253,8 @@ class VideoPanelEntity private constructor(
         }
         val size = ControlRoomLayoutSystem.tileSize(heightM, cameras.size)
         tileSize = size
+        // Tiles are largest at four cameras or fewer; that size caps the active-camera badge.
+        val maxTileWidth = ControlRoomLayoutSystem.tileSize(heightM, 4).x
         cameras.forEach { camera ->
             val panelId = nextPanelId()
             val miniEntity = Entity.create(
@@ -252,6 +282,7 @@ class VideoPanelEntity private constructor(
                     cuePanelId,
                     tileWidthM = size.x,
                     tileHeightM = size.y,
+                    maxTileWidthM = maxTileWidth,
                     hovered = { mini.hovered },
                     pressed = { mini.pressed },
                     selected = { activeCameraId == camera.id },
@@ -284,11 +315,13 @@ class VideoPanelEntity private constructor(
                                 sourceOfInput: Entity,
                             ) {
                                 mini.hovered = true
+                                updateCue(mini)
                             }
 
                             override fun onHoverStop(receiver: SceneObject, sourceOfInput: Entity) {
                                 mini.hovered = false
                                 mini.pressed = false
+                                updateCue(mini)
                             }
 
                             override fun onClickDown(
@@ -297,6 +330,7 @@ class VideoPanelEntity private constructor(
                                 sourceOfInput: Entity,
                             ) {
                                 mini.pressed = true
+                                updateCue(mini)
                             }
 
                             override fun onClick(
@@ -305,6 +339,7 @@ class VideoPanelEntity private constructor(
                                 sourceOfInput: Entity,
                             ) {
                                 mini.pressed = false
+                                updateCue(mini)
                                 selectCamera(camera.id)
                             }
                         })
@@ -396,13 +431,32 @@ class VideoPanelEntity private constructor(
     fun setMiniscreenVisible(mini: Miniscreen, isVisible: Boolean) {
         if (mini.entity.tryGetComponent<Visible>()?.isVisible != isVisible) {
             mini.entity.setComponent(Visible(isVisible))
-            mini.cueEntity.setComponent(Visible(isVisible))
+            updateCue(mini)
         }
         if (mini.rendering == isVisible) return
         // Nothing to park yet — retried on the next layout pass once the surfaces land.
         if (!surfacesRegistered) return
         mini.rendering = isVisible
         YbVideo.setOutputSurfaceEnabled(handle, isVisible, mini.surfaceKey)
+    }
+
+    /**
+     * Shows [mini]'s cue only while it has something to show: the tile is hovered, pressed, or
+     * holds the camera on the main screen. Otherwise the cue panel is hidden, and a hidden panel
+     * is not submitted to the compositor.
+     *
+     * That matters because every cue is a compositor layer of its own (see [TileCuePanel]), as is
+     * every miniscreen, and the compositor takes at most 16. Basketball CM32's eight-camera control
+     * room, with eight cues always shown, came to 21 with the main screen and the scene's other
+     * panels: xrEndFrame failed with XR_ERROR_LAYER_LIMIT_EXCEEDED on every frame and the headset
+     * went black. Showing only the cues in use leaves at most two of them up.
+     */
+    private fun updateCue(mini: Miniscreen) {
+        val tileShown = mini.entity.tryGetComponent<Visible>()?.isVisible == true
+        val show = tileShown && (mini.hovered || mini.pressed || mini.cameraId == activeCameraId)
+        if (mini.cueEntity.tryGetComponent<Visible>()?.isVisible != show) {
+            mini.cueEntity.setComponent(Visible(show))
+        }
     }
 
     /** A miniscreen was picked. */
@@ -417,12 +471,11 @@ class VideoPanelEntity private constructor(
     /**
      * Unregisters this panel's surfaces from the SDK while the player keeps running.
      *
-     * Called when a confirmed camera switch is about to replace this panel: committing the switch
-     * activated the incoming renderer and replayed the registered surfaces onto it, but they
-     * belong to the panel being destroyed. A replayed surface reaches ExoPlayer as an async
-     * `setVideoSurface`, so without this the compositor layer is gone by the time MediaCodec picks
-     * it up and playback dies. Dropping the registrations queues the undo behind the replay while
-     * the surfaces are still alive.
+     * Called when a confirmed camera switch is about to replace this panel. The switch does not
+     * hand these surfaces to the incoming renderer (see [restageSurfaces]), but the SDK still
+     * holds their registrations, and they belong to the panel being destroyed. Left in place, the
+     * next renderer activation would replay them, giving the decoder a surface whose compositor
+     * layer is gone, and playback would die.
      */
     fun detachSurfaces() {
         if (!surfacesRegistered && mainSurface == null) return
@@ -430,6 +483,20 @@ class VideoPanelEntity private constructor(
         YbVideo.removeOutputSurface(handle)
         surfacesRegistered = false
         tilesVisible = false
+    }
+
+    /**
+     * Hands every surface to the renderer again, from scratch.
+     *
+     * For after the VR session restarts (headset off and on). The panels and their surfaces
+     * survive, but the decoder kept writing into the surface as it was before the restart, and
+     * the picture stayed frozen until something made the codec reconnect to it, which a seek
+     * happened to do. Removing and re-registering reconnects it: for a pass-through panel the
+     * decoder's surface is cleared and set again; for a control room the EGL surfaces are rebuilt.
+     */
+    fun reconnectSurfaces() {
+        detachSurfaces()
+        restageSurfaces()
     }
 
     /** Detaches the surfaces and destroys every layer. The player is left running. */
@@ -466,7 +533,7 @@ class VideoPanelEntity private constructor(
          * @param stereo how the frame is packed; the compositor splits it per eye.
          * @param cameras for a control room, the cameras that get a miniscreen, in signaling order
          *   — the order the renderer assigns crop slots in.
-         * @param cropStamp whether the stream is stamped, so the main layer crops the stamp off.
+         * @param stampCrop the stamp crop to start from, or `null` for an unstamped stream.
          */
         fun create(
             activity: AppSystemActivity,
@@ -477,35 +544,39 @@ class VideoPanelEntity private constructor(
             heightPx: Int,
             pose: Pose,
             cameras: List<Camera>,
-            cropStamp: Boolean,
+            stampCrop: StampCrop?,
             onReady: () -> Unit,
         ): VideoPanelEntity {
             val panel =
-                VideoPanelEntity(activity, stage, handle, widthPx, heightPx, cropStamp, onReady)
+                VideoPanelEntity(activity, stage, handle, widthPx, heightPx, stampCrop, onReady)
             panel.createMainPanel(stereo, pose)
             if (stage == VideoStage.ControlRoom) panel.createMiniscreens(cameras)
             return panel
         }
 
-        /** The stamp band off every edge, as the normalized sub-rect a layer samples. */
-        private val STAMP_CROP = Crop(
-            left = STAMP_EDGE_FRACTION,
-            top = STAMP_EDGE_FRACTION,
-            right = 1f - STAMP_EDGE_FRACTION,
-            bottom = 1f - STAMP_EDGE_FRACTION,
+        /**
+         * The stamp band off every edge, as the normalized sub-rect a layer samples. Measured
+         * against one eye, the picture the compositor presents from a stereo layer.
+         */
+        private fun cropRect(crop: StampCrop) = Crop(
+            left = crop.fractionX,
+            top = crop.fractionY,
+            right = 1f - crop.fractionX,
+            bottom = 1f - crop.fractionY,
         )
 
         private fun shapeFor(
             stage: VideoStage,
             aspect: Float,
-            scale: Float,
+            scaleX: Float,
+            scaleY: Float,
         ): MediaPanelShapeOptions =
             when (stage) {
                 VideoStage.Equirect180 -> Equirect180ShapeOptions(SPHERE_RADIUS_M)
                 VideoStage.Equirect360 -> Equirect360ShapeOptions(SPHERE_RADIUS_M)
                 VideoStage.Quad, VideoStage.ControlRoom -> QuadShapeOptions(
-                    width = SCREEN_WIDTH_M * scale,
-                    height = SCREEN_WIDTH_M / aspect * scale,
+                    width = SCREEN_WIDTH_M * scaleX,
+                    height = SCREEN_WIDTH_M / aspect * scaleY,
                 )
             }
 

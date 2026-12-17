@@ -18,11 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -31,7 +31,7 @@ import com.ybvr.ybvrmobiledemoapp.navigation.AppScreens
 import com.ybvr.ybvrmobiledemoapp.screens.contentListScreen.contentListScreenPhone.TopBar
 import com.ybvr.ybvrmobiledemoapp.screens.playbackControls.PbcTokens
 import com.ybvr.ybvrmobiledemoapp.ui.theme.Generic700
-import com.ybvr.ybvrmobiledemoapp.ui.theme.Roboto
+import com.ybvr.ybvrmobiledemoapp.ui.theme.Montserrat
 import com.ybvr.ybvrmobiledemoapp.viewmodels.VideoContentViewModel
 
 /**
@@ -77,7 +77,7 @@ fun VideoLibrary(
                     VideoCard(
                         video = video,
                         onClick = {
-                            viewModel.setVideoContent(video)
+                            viewModel.selectVideo(video)
                             navController.navigate(AppScreens.VideoPlayerScreen.route)
                         },
                     )
@@ -96,25 +96,26 @@ fun VideoLibrary(
     }
 }
 
-/** Title and strapline, spanning the full width above the grid. */
+/**
+ * Title and strapline, spanning the full width above the grid. Copy and fonts as the design's
+ * library (Figma node 537:4914), left-aligned like it; sizes scaled down from the headset (UX-M1).
+ */
 @Composable
 private fun LibraryHeader() {
     Column(
         modifier = Modifier.fillMaxWidth().padding(bottom = HEADER_BOTTOM_PADDING),
-        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(HEADER_GAP),
     ) {
         Text(
-            text = "Video Library",
+            text = "Experience Showcase",
             style = LibraryTitle,
             color = PbcTokens.TitleOnBackground,
-            textAlign = TextAlign.Center,
         )
         Text(
-            text = "Select an experience to watch",
+            text = "Tap any video to explore different viewing modes",
             style = LibrarySubtitle,
-            color = PbcTokens.BodyOnBackground,
-            textAlign = TextAlign.Center,
+            color = PbcTokens.TitleOnBackground,
+            modifier = Modifier.alpha(0.7f),
         )
     }
 }
@@ -124,21 +125,23 @@ private fun LibraryHeader() {
 private val GRID_INSET = 16.dp
 private val GRID_GAP = 16.dp
 private val FADE_HEIGHT = 48.dp
-private val HEADER_GAP = 4.dp
+private val HEADER_GAP = 8.dp
 private val HEADER_BOTTOM_PADDING = 8.dp
 
-/** Roboto Bold 28/36 — stepped down from the design's 40sp library title. */
+/** Montserrat ExtraBold 28/34 — the design's 50sp display title, stepped down for a phone. */
 private val LibraryTitle = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.Bold,
+    fontFamily = Montserrat,
+    fontWeight = FontWeight.ExtraBold,
     fontSize = 28.sp,
-    lineHeight = 36.sp,
+    lineHeight = 34.sp,
+    letterSpacing = 1.sp,
 )
 
+/** Montserrat SemiBold 16/22 — the design's 27.5sp strapline, stepped down with the title. */
 private val LibrarySubtitle = TextStyle(
-    fontFamily = Roboto,
-    fontWeight = FontWeight.Medium,
-    fontSize = 14.sp,
-    lineHeight = 20.sp,
-    letterSpacing = 0.1.sp,
+    fontFamily = Montserrat,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 16.sp,
+    lineHeight = 22.sp,
+    letterSpacing = 0.5.sp,
 )

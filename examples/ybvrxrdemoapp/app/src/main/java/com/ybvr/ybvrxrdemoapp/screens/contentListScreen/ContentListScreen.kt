@@ -12,9 +12,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImagePainter
 import com.ybvr.ybvrxrdemoapp.MainActivity
 import com.ybvr.ybvrxrdemoapp.navigation.AppScreens
-import com.ybvr.ybvrxrdemoapp.screens.contentListScreen.contentListScreenPhone.ContentListPhoneContent
-import com.ybvr.ybvrxrdemoapp.screens.contentListScreen.contentListScreenTabletLandscape.ContentListTabletLandscapeContent
-import com.ybvr.ybvrxrdemoapp.screens.contentListScreen.contentListScreenTabletPortrait.ContentListTabletPortraitContent
+import com.ybvr.ybvrxrdemoapp.screens.contentListScreen.VideoLibrary
 import com.ybvr.ybvrxrdemoapp.ui.theme.*
 import com.ybvr.ybvrxrdemoapp.utils.*
 import com.ybvr.ybvrxrdemoapp.viewmodels.VideoContentViewModel
@@ -59,35 +57,13 @@ fun ContentListScreen(
     SharedPref.restartValuesFromVideoContentState()
 
     if (isConfigDownloaded) {
-        val configuration = LocalConfiguration.current
-        when (getDeviceType(configuration)) {
-            DeviceType.Phone -> {
-                ContentListPhoneContent(
-                    navController = navController,
-                    context = context,
-                    viewModel = viewModel
-                )
-            }
-
-            DeviceType.TabletPortrait -> {
-                ContentListTabletPortraitContent(
-                    navController = navController,
-                    context = context,
-                    viewModel = viewModel
-                )
-            }
-
-            DeviceType.TabletLandscape
-            -> {
-                ContentListTabletLandscapeContent(
-                    navController = navController,
-                    context = context,
-                    viewModel = viewModel
-                )
-            }
-
-            else -> {}
-        }
+        VideoLibrary(
+            videos = viewModel.listOfVideos,
+            onSelect = { video ->
+                viewModel.setVideoContent(video)
+                navController.navigate(AppScreens.VideoPlayerScreen.route)
+            },
+        )
     }
 
     when (errorCode) {

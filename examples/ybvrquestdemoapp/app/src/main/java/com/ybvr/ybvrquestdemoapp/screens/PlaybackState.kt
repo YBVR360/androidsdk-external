@@ -27,14 +27,14 @@ import com.ybvr.sdk.common.togglePlayPause
 import com.ybvr.sdk.core.YbVideo
 import com.ybvr.ybvrquestdemoapp.data.Video
 import com.ybvr.ybvrquestdemoapp.screens.playbackControls.CameraMapPin
+import com.ybvr.ybvrquestdemoapp.screens.playbackControls.PlayerMenu
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlin.math.cos
 import kotlin.math.sin
 
-// The player state both presentations show — the 2D window's VideoPlayerScreen and the immersive
-// scene's controls panel. ybvrmobiledemoapp derives all of this inside its VideoPlayerScreen; it
-// lives here instead so the two Quest presentations cannot drift apart on what they show.
+// The player state the immersive scene's controls panel shows. ybvrmobiledemoapp derives all of
+// this inside its VideoPlayerScreen; here it is kept apart from the panel that draws it.
 
 private const val TAG = "PlaybackState"
 private const val SEEK_STEP_MS = 10_000L
@@ -68,8 +68,6 @@ class PlaybackUi(
     val onSeek: (Float) -> Unit,
     /** Sets the level from the volume popover's slider. */
     val onVolumeChange: (Float) -> Unit,
-    /** Hands the video over to the other presentation (2D ↔ immersive) at the current position. */
-    val onSwitchMode: () -> Unit,
     val audioLanguages: List<String>,
     val selectedAudio: String?,
     val onSelectAudio: (String) -> Unit,
@@ -289,11 +287,12 @@ fun rememberPlaybackState(
 
     // When is the button worth offering?
     //
-    //  - Signalled: any declared track counts. The author published it deliberately.
-    //  - Unsignalled: a detected list needs more than one entry to represent a choice — a lone
-    //    track is just what the stream plays anyway.
-    val audioAvailable =
-        if (usesSignaling) audioLanguages.isNotEmpty() else audioLanguages.size > 1
+    //  - Audio: only with more than one language to choose between, signalled or not. A single
+    //    declared track is what the stream plays anyway, and offering it showed an audio button on
+    //    single-audio streams (CRv2, 180, 180x2), unlike the Apple SDK (APP-1).
+    //  - Subtitles, signalled: any declared track counts, since even one is a choice: on or off.
+    //  - Subtitles, unsignalled: a detected list needs more than one entry.
+    val audioAvailable = audioLanguages.size > 1
     val subtitlesAvailable =
         if (usesSignaling) subtitleLanguages.isNotEmpty() else subtitleLanguages.size > 1
 
@@ -343,7 +342,6 @@ fun PlaybackState.toUi(
     handle: PlayerHandle,
     title: String,
     onBack: () -> Unit,
-    onSwitchMode: () -> Unit,
     keepAlive: () -> Unit,
 ): PlaybackUi = PlaybackUi(
     title = title,
@@ -373,7 +371,6 @@ fun PlaybackState.toUi(
         setVolume(clamped)
         handle.setVolume(clamped)
     },
-    onSwitchMode = onSwitchMode,
     audioLanguages = audioLanguages,
     audioAvailable = audioAvailable,
     selectedAudio = trackSelection.audioLanguage,
@@ -418,6 +415,25 @@ class ControlsVisibility(private val idleMs: Long = CONTROLS_IDLE_MS) {
         private set
 
     /**
+     * Whether the camera map is open. Kept here rather than in the control stack, which leaves
+     * the composition when the controls hide: the map hides with them and comes back with them
+     * (APP-6, STREAM-13969). Reset it when a different video starts.
+     */
+    var cameraMapOpen by mutableStateOf(false)
+
+    /**
+     * The open pop-up: the volume popover or the audio or subtitles menu. Kept here so that Back,
+     * the viewer leaving and auto-hide can close it or wait for it. Unlike the camera map it closes
+     * with the controls: left open, the next press on its button would toggle it shut with nothing
+     * to see.
+     */
+    var openMenu by mutableStateOf(PlayerMenu.None)
+
+    /** Whether the audio or subtitles menu is open, which holds the controls up. */
+    val trackMenuOpen: Boolean
+        get() = openMenu == PlayerMenu.Audio || openMenu == PlayerMenu.Subtitles
+
+    /**
      * Last interaction. A plain field, not Compose state, so refreshing it on every pointer move
      * does not recompose anything.
      */
@@ -434,18 +450,30 @@ class ControlsVisibility(private val idleMs: Long = CONTROLS_IDLE_MS) {
 
     fun hide() {
         visible = false
+        openMenu = PlayerMenu.None
+    }
+
+    /** Closes the open pop-up, if any. Returns whether one was open. */
+    fun closeMenu(): Boolean {
+        if (openMenu == PlayerMenu.None) return false
+        openMenu = PlayerMenu.None
+        return true
     }
 
     fun toggle() = if (visible) hide() else show()
 
-    /** Suspends until the controls hide, hiding them once they have been idle long enough. */
+    /**
+     * Suspends until the controls hide, hiding them once they have been idle long enough. Counts
+     * from now, the full [idleMs]. Not to be run while a track menu is open, which holds the
+     * controls up: the caller starts it again when the menu closes, so the count starts over.
+     */
     suspend fun runAutoHide() {
         if (!visible) return
         keepAlive()
         while (visible) {
             val idle = SystemClock.uptimeMillis() - lastInteraction
             if (idle >= idleMs) {
-                visible = false
+                hide()
                 return
             }
             delay(idleMs - idle)
